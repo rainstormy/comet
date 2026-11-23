@@ -24,6 +24,39 @@ describe.each`
 	})
 })
 
+describe.each`
+	sha
+	${"3aa706797b3b86d9984b8662f1e3def80cbcfb4ffb68123c89e0a0b2445de533"}
+	${"c9ba5bd214dbe62ef47d1e93ba45a5629f6d69ffd8f00207c90d1dd7c68c765c"}
+`("when the commit has a SHA-256 commit SHA of $sha", (props: { sha: string }) => {
+	const sha = props.sha
+
+	beforeEach(() => {
+		mockGitLog([{ commit: [sha] }])
+	})
+
+	it("preserves the commit SHA", async () => {
+		const [commit] = await getGitBranchCrudeCommits()
+		expect(commit?.sha).toBe(sha)
+	})
+})
+
+describe("when the commit has 2 SHA-256 parents", () => {
+	const parents: Vector<string, 2> = [
+		"2fbf067e9c68d7aa61a5891ba0cfe87619f81b8540a1450bff5a5f0481218754",
+		"189793de2b346e3bb8869d0b80e5cb6f2743291c4aec0b329f4f57f08e87e9f3",
+	]
+
+	beforeEach(() => {
+		mockGitLog([{ parent: parents }])
+	})
+
+	it("preserves both parent SHAs", async () => {
+		const [commit] = await getGitBranchCrudeCommits()
+		expect(commit?.parents).toEqual([parents[0], parents[1]])
+	})
+})
+
 describe("when the commit does not have a parent", () => {
 	const parents: Vector<CommitSha, 0> = []
 
