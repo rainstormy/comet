@@ -24,6 +24,39 @@ describe.each`
 	})
 })
 
+describe.each`
+	sha
+	${"3aa706797b3b86d9984b8662f1e3def80cbcfb4ffb68123c89e0a0b2445de533"}
+	${"c9ba5bd214dbe62ef47d1e93ba45a5629f6d69ffd8f00207c90d1dd7c68c765c"}
+`("when the commit has a SHA-256 commit SHA of $sha", (props: { sha: string }) => {
+	const sha = props.sha
+
+	beforeEach(() => {
+		mockGitLog([{ commit: [sha] }])
+	})
+
+	it("preserves the commit SHA", async () => {
+		const [commit] = await getGitBranchCrudeCommits()
+		expect(commit?.sha).toBe(sha)
+	})
+})
+
+describe("when the commit has 2 SHA-256 parents", () => {
+	const parents: Vector<string, 2> = [
+		"2fbf067e9c68d7aa61a5891ba0cfe87619f81b8540a1450bff5a5f0481218754",
+		"189793de2b346e3bb8869d0b80e5cb6f2743291c4aec0b329f4f57f08e87e9f3",
+	]
+
+	beforeEach(() => {
+		mockGitLog([{ parent: parents }])
+	})
+
+	it("preserves both parent SHAs", async () => {
+		const [commit] = await getGitBranchCrudeCommits()
+		expect(commit?.parents).toEqual([parents[0], parents[1]])
+	})
+})
+
 describe("when the commit does not have a parent", () => {
 	const parents: Vector<CommitSha, 0> = []
 
@@ -216,12 +249,12 @@ describe.each`
 )
 
 describe.each`
-	authorName
-	${"  bmo "}
-	${" Kgl. Hofnar  "}
+	authorName          | expectedAuthorName
+	${"  bmo "}         | ${"bmo"}
+	${" Kgl. Hofnar  "} | ${"Kgl. Hofnar"}
 `(
 	"when the author's name of $authorName has leading and trailing whitespace",
-	(props: { authorName: string }) => {
+	(props: { authorName: string; expectedAuthorName: string }) => {
 		const authorName = props.authorName
 		const authorEmail = "25199993+noname@users.noreply.github.com"
 
@@ -229,9 +262,9 @@ describe.each`
 			mockGitLog([{ author: [`${authorName} <${authorEmail}> 1769801867 -0500`] }])
 		})
 
-		it("preserves the author's name as is", async () => {
+		it("trims the author's name", async () => {
 			const [commit] = await getGitBranchCrudeCommits()
-			expect(commit?.authorName).toBe(authorName)
+			expect(commit?.authorName).toBe(props.expectedAuthorName)
 		})
 	},
 )
@@ -248,9 +281,9 @@ describe.each`
 		mockGitLog([{ author: [`${authorName} <${authorEmail}> 1769801867 -0500`] }])
 	})
 
-	it("preserves the author's name as is", async () => {
+	it("has an empty author name", async () => {
 		const [commit] = await getGitBranchCrudeCommits()
-		expect(commit?.authorName).toBe(authorName)
+		expect(commit?.authorName).toBe("")
 	})
 })
 
@@ -273,12 +306,12 @@ describe("when the author's name is absent", () => {
 })
 
 describe.each`
-	authorEmail
-	${"  tmnt@fastforward.com "}
-	${" 25199993+noname@users.noreply.github.com  "}
+	authorEmail                                      | expectedAuthorEmail
+	${"  tmnt@fastforward.com "}                     | ${"tmnt@fastforward.com"}
+	${" 25199993+noname@users.noreply.github.com  "} | ${"25199993+noname@users.noreply.github.com"}
 `(
 	"when the author's email address of $authorEmail has leading and trailing whitespace",
-	(props: { authorEmail: string }) => {
+	(props: { authorEmail: string; expectedAuthorEmail: string }) => {
 		const authorName = "Unnamed 1"
 		const authorEmail = props.authorEmail
 
@@ -286,9 +319,9 @@ describe.each`
 			mockGitLog([{ author: [`${authorName} <${authorEmail}> 1769801867 -0500`] }])
 		})
 
-		it("preserves the author's email address as is", async () => {
+		it("trims the author's email address", async () => {
 			const [commit] = await getGitBranchCrudeCommits()
-			expect(commit?.authorEmail).toBe(authorEmail)
+			expect(commit?.authorEmail).toBe(props.expectedAuthorEmail)
 		})
 	},
 )
@@ -305,9 +338,9 @@ describe.each`
 		mockGitLog([{ author: [`${authorName} <${authorEmail}> 1769801867 -0500`] }])
 	})
 
-	it("preserves the author's email address as is", async () => {
+	it("has an empty author email address", async () => {
 		const [commit] = await getGitBranchCrudeCommits()
-		expect(commit?.authorEmail).toBe(authorEmail)
+		expect(commit?.authorEmail).toBe("")
 	})
 })
 
@@ -373,12 +406,12 @@ describe.each`
 )
 
 describe.each`
-	committerName
-	${"  fut "}
-	${" April O'Neil  "}
+	committerName        | expectedCommitterName
+	${"  fut "}          | ${"fut"}
+	${" April O'Neil  "} | ${"April O'Neil"}
 `(
 	"when the committer's name of $committerName has leading and trailing whitespace",
-	(props: { committerName: string }) => {
+	(props: { committerName: string; expectedCommitterName: string }) => {
 		const committerName = props.committerName
 		const committerEmail = "25199993+noname@users.noreply.github.com"
 
@@ -386,9 +419,9 @@ describe.each`
 			mockGitLog([{ committer: [`${committerName} <${committerEmail}> 1769801867 -0500`] }])
 		})
 
-		it("preserves the committer's name as is", async () => {
+		it("trims the committer's name", async () => {
 			const [commit] = await getGitBranchCrudeCommits()
-			expect(commit?.committerName).toBe(committerName)
+			expect(commit?.committerName).toBe(props.expectedCommitterName)
 		})
 	},
 )
@@ -405,9 +438,9 @@ describe.each`
 		mockGitLog([{ committer: [`${committerName} <${committerEmail}> 1769801867 -0500`] }])
 	})
 
-	it("preserves the committer's name as is", async () => {
+	it("has an empty committer name", async () => {
 		const [commit] = await getGitBranchCrudeCommits()
-		expect(commit?.committerName).toBe(committerName)
+		expect(commit?.committerName).toBe("")
 	})
 })
 
@@ -430,12 +463,12 @@ describe("when the committer's name is absent", () => {
 })
 
 describe.each`
-	committerEmail
-	${"  baxter.stockman@fastforward.com "}
-	${" 25199993+noname@users.noreply.github.com  "}
+	committerEmail                                   | expectedCommitterEmail
+	${"  baxter.stockman@fastforward.com "}          | ${"baxter.stockman@fastforward.com"}
+	${" 25199993+noname@users.noreply.github.com  "} | ${"25199993+noname@users.noreply.github.com"}
 `(
 	"when the committer's email address of $committerEmail has leading and trailing whitespace",
-	(props: { committerEmail: string }) => {
+	(props: { committerEmail: string; expectedCommitterEmail: string }) => {
 		const committerName = "Unnamed 2"
 		const committerEmail = props.committerEmail
 
@@ -443,9 +476,9 @@ describe.each`
 			mockGitLog([{ committer: [`${committerName} <${committerEmail}> 1769801867 -0500`] }])
 		})
 
-		it("preserves the committer's email address as is", async () => {
+		it("trims the committer's email address", async () => {
 			const [commit] = await getGitBranchCrudeCommits()
-			expect(commit?.committerEmail).toBe(committerEmail)
+			expect(commit?.committerEmail).toBe(props.expectedCommitterEmail)
 		})
 	},
 )
@@ -464,9 +497,9 @@ describe.each`
 			mockGitLog([{ committer: [`${committerName} <${committerEmail}> 1769801867 -0500`] }])
 		})
 
-		it("preserves the committer's email address as is", async () => {
+		it("has an empty committer email address", async () => {
 			const [commit] = await getGitBranchCrudeCommits()
-			expect(commit?.committerEmail).toBe(committerEmail)
+			expect(commit?.committerEmail).toBe("")
 		})
 	},
 )

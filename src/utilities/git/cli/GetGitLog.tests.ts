@@ -486,6 +486,63 @@ gpgsig -----BEGIN SSH SIGNATURE-----
 	})
 })
 
+describe("when there are 2 commits in a SHA-256 repository", () => {
+	beforeEach(() => {
+		mockCommand("git --no-pager log --format=raw --no-color origin/main..HEAD", {
+			output: `
+commit c9ba5bd214dbe62ef47d1e93ba45a5629f6d69ffd8f00207c90d1dd7c68c765c
+tree 2d456806c9696e60e13ef97d32d7b2b9f6d4a0d95cfaa23248695cfb9b9361ad
+parent 3aa706797b3b86d9984b8662f1e3def80cbcfb4ffb68123c89e0a0b2445de533
+author Master Splinter <sensei@ninja-academy.com> 1769801867 -0500
+committer Master Splinter <sensei@ninja-academy.com> 1769801867 -0500
+gpgsig-sha256 -----BEGIN SSH SIGNATURE-----
+ k1MWQyOTVmM2UzY2E0YjFhNWRkN2UyZjY3ODk5MzJlZDM1NTRlZmY3NWY5OTg1OWFjMzdj
+ -----END SSH SIGNATURE-----
+
+    Teach them the ancient signature move
+
+commit 3aa706797b3b86d9984b8662f1e3def80cbcfb4ffb68123c89e0a0b2445de533
+tree 0bf474896363505e5ea5e5d6ace8ebfb13a760a409b1fb467d428fc716f9f284
+parent 189793de2b346e3bb8869d0b80e5cb6f2743291c4aec0b329f4f57f08e87e9f3
+author Raph <theraffaelloexperience@tmnt.com> 1769800893 -0500
+committer Raph <theraffaelloexperience@tmnt.com> 1769800893 -0500
+
+    Introduce a cool feature
+`.trimStart(),
+		})
+	})
+
+	it("returns a list of 2 commits with SHA-256 commit SHAs", async () => {
+		const actualCommits = await getGitLog("origin/main", "HEAD")
+		expect(actualCommits).toEqual<Array<GitLogCommitDto>>([
+			{
+				commit: ["c9ba5bd214dbe62ef47d1e93ba45a5629f6d69ffd8f00207c90d1dd7c68c765c"],
+				tree: ["2d456806c9696e60e13ef97d32d7b2b9f6d4a0d95cfaa23248695cfb9b9361ad"],
+				parent: ["3aa706797b3b86d9984b8662f1e3def80cbcfb4ffb68123c89e0a0b2445de533"],
+				author: ["Master Splinter <sensei@ninja-academy.com> 1769801867 -0500"],
+				committer: ["Master Splinter <sensei@ninja-academy.com> 1769801867 -0500"],
+				gpgsig: [],
+				"gpgsig-sha256": [
+					"-----BEGIN SSH SIGNATURE-----\n" +
+						"k1MWQyOTVmM2UzY2E0YjFhNWRkN2UyZjY3ODk5MzJlZDM1NTRlZmY3NWY5OTg1OWFjMzdj\n" +
+						"-----END SSH SIGNATURE-----",
+				],
+				message: ["Teach them the ancient signature move"],
+			},
+			{
+				commit: ["3aa706797b3b86d9984b8662f1e3def80cbcfb4ffb68123c89e0a0b2445de533"],
+				tree: ["0bf474896363505e5ea5e5d6ace8ebfb13a760a409b1fb467d428fc716f9f284"],
+				parent: ["189793de2b346e3bb8869d0b80e5cb6f2743291c4aec0b329f4f57f08e87e9f3"],
+				author: ["Raph <theraffaelloexperience@tmnt.com> 1769800893 -0500"],
+				committer: ["Raph <theraffaelloexperience@tmnt.com> 1769800893 -0500"],
+				gpgsig: [],
+				"gpgsig-sha256": [],
+				message: ["Introduce a cool feature"],
+			},
+		])
+	})
+})
+
 describe("when the 'git log' command fails", () => {
 	beforeEach(() => {
 		mockCommand("git --no-pager log --format=raw --no-color upstream/next..HEAD", {
