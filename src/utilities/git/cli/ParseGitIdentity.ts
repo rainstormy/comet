@@ -1,4 +1,4 @@
-const timestampPattern = /\s+\d+(?:\s+[+-]\d{4})?$/u
+const timestampPattern = /(?:^|\s+)\d*\s*(?:[+-]\d{4})?$/u
 
 /**
  * Parses a Git identity string on the form `name <email> timestamp timezone` into a pair of name and email.
@@ -10,13 +10,11 @@ export function parseGitIdentity(line: string | undefined): [name: string, email
 		return ["", ""]
 	}
 
-	const timestampMatch = timestampPattern.exec(line)
+	const userLine = line.slice(0, timestampPattern.exec(line)?.index).trim()
 
-	if (timestampMatch === null) {
+	if (userLine === "") {
 		return ["", ""]
 	}
-
-	const userLine = line.slice(0, timestampMatch.index)
 
 	const emailStartIndex = userLine.lastIndexOf("<")
 	const emailEndIndex = userLine.lastIndexOf(">")
@@ -24,13 +22,9 @@ export function parseGitIdentity(line: string | undefined): [name: string, email
 	if (emailStartIndex !== -1 && emailEndIndex > emailStartIndex) {
 		const name = userLine.slice(0, emailStartIndex)
 		const email = userLine.slice(emailStartIndex + "<".length, emailEndIndex)
-		return [emailStartIndex > 0 ? trimTrailingSpace(name) : "", email]
+		return [name.trim(), email.trim()]
 	}
 
 	const name = emailStartIndex === -1 ? userLine : userLine.slice(0, emailStartIndex)
-	return [trimTrailingSpace(name), ""]
-}
-
-function trimTrailingSpace(value: string): string {
-	return value.endsWith(" ") ? value.slice(0, -" ".length) : value
+	return [name.trim(), ""]
 }
