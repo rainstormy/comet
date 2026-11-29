@@ -5,6 +5,7 @@
 ## Tooling configuration (e.g. agent harnesses and IDE settings)
 #  These files often contain personalised settings and sometimes also sensitive information.
 #  Keep them on your computer and add generic, shareable files to the `tools` directory instead.
+.agents/plans/
 .beads/
 .claude/
 .codex/
