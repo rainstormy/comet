@@ -33,7 +33,7 @@ catalog:
 
   # This library removes comments from JSON content, allowing us to read `.jsonc` files.
   # https://github.com/sindresorhus/strip-json-comments
-  strip-json-comments: 5.0.3
+  strip-json-comments: 5.1.0
 
   # The official 'tsc' CLI for TypeScript, including the language service (LSP) and Go-powered compiler (tsgo).
   # https://www.typescriptlang.org
