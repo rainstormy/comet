@@ -284,6 +284,10 @@ describe.each`
 	${"0.2.0"}
 	${"badf00d not found"}
 	${" Codename 0ff1ce"}
+	${"Wait 3000000 ms for the goat"}
+	${"Archive the logs of 20260131"}
+	${"Hide avatars of defaced accounts"}
+	${"Roast deadbeef the hen"}
 `(
 	"when the subject of $subject does not contain any semantic dependency versions",
 	(props: { subject: string }) => {
@@ -292,6 +296,24 @@ describe.each`
 		it("does not extract any semver tokens", () => {
 			const commit = mapCrudeCommitToCommit(crudeCommit, configuration)
 			expect(commit.subject).not.toContainToken("semver")
+		})
+	},
+)
+
+describe.each`
+	subject                               | expectedTokens
+	${"Wait 3000000"}                     | ${[word("Wait"), space(4), word("3000000", 5)]}
+	${"Archive the logs of 20260131"}     | ${[word("Archive"), space(7), word("the", 8), space(11), word("logs", 12), space(16), word("of", 17), space(19), word("20260131", 20)]}
+	${"Hide avatars of defaced accounts"} | ${[word("Hide"), space(4), word("avatars", 5), space(12), word("of", 13), space(15), word("defaced", 16), space(23), word("accounts", 24)]}
+	${"Name the hen deadbeef"}            | ${[word("Name"), space(4), word("the", 5), space(8), word("hen", 9), space(12), word("deadbeef", 13)]}
+`(
+	"when the subject of $subject contains a long number or a word of hexadecimal letters only",
+	(props: { subject: string; expectedTokens: Tokens }) => {
+		const crudeCommit = fakeCrudeCommit({ message: props.subject })
+
+		it("extracts word tokens instead of semver tokens", () => {
+			const commit = mapCrudeCommitToCommit(crudeCommit, configuration)
+			expect(commit.subject).toEqual(props.expectedTokens)
 		})
 	},
 )

@@ -54,6 +54,8 @@ describe.each`
 	${"fix(api)!: Stop the calendar sync from duplicating meetings"}       | ${[11, 12]}           | ${[11, 12]}         | ${[59, 60]}
 	${"fixup! docs: Brew the coffee strong enough for the migration team"} | ${[13, 14]}           | ${[13, 14]}         | ${[65, 66]}
 	${"release: Paint the eggs with suspicious enthusiasm"}                | ${[0, 1]}             | ${[0, 1]}           | ${[50, 51]}
+	${"Raise the upload limit to 10000000 bytes"}                          | ${[0, 1]}             | ${[0, 1]}           | ${[40, 41]}
+	${"Shelve the defaced mascot until further notice"}                    | ${[0, 1]}             | ${[0, 1]}           | ${[46, 47]}
 `(
 	"when the subject of $subject does not contain an issue link",
 	(props: {
