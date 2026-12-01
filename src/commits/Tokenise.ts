@@ -31,7 +31,7 @@ const REVERT = String.raw`(?<revert>(?i:revert))(?=\s*")`
 /**
  * Matches a dependency version string in one of the following formats:
  *
- * - SHA code of 7 or more lowercase hexadecimal characters (e.g. a Docker image digest or a Git commit).
+ * - SHA code of 7 or more lowercase hexadecimal characters with at least one digit and at least one letter (e.g. a Docker image digest or a Git commit). Pure numbers (e.g. `3000000`) and words made of the letters a-f (e.g. `defaced`) are not recognised as SHA codes.
  * - Semantic version number (SemVer): `<major.minor.patch[-prerelease][+buildinfo]>` with an optional `v` prefix.
  *
  * It must be surrounded by whitespace or appear at the end of the subject.
@@ -39,7 +39,7 @@ const REVERT = String.raw`(?<revert>(?i:revert))(?=\s*")`
  * @see https://semver.org
  */
 // language=jsunicoderegexp
-const SEMVER = String.raw`(?<=\s)(?<semver>[0-9a-f]{7,}|v?(?:0|[1-9]\d*)\.(?:0|[1-9]\d*)\.(?:0|[1-9]\d*)(?:-(?:0|[1-9]\d*|\d*[a-zA-Z-][0-9a-zA-Z-]*)(?:\.(?:0|[1-9]\d*|\d*[a-zA-Z-][0-9a-zA-Z-]*))*)?(?:\+[0-9a-zA-Z-]+(?:\.[0-9a-zA-Z-]+)*)?)(?=[\s,]|"|$)`
+const SEMVER = String.raw`(?<=\s)(?<semver>(?=[0-9a-f]*[a-f])(?=[0-9a-f]*\d)[0-9a-f]{7,}|v?(?:0|[1-9]\d*)\.(?:0|[1-9]\d*)\.(?:0|[1-9]\d*)(?:-(?:0|[1-9]\d*|\d*[a-zA-Z-][0-9a-zA-Z-]*)(?:\.(?:0|[1-9]\d*|\d*[a-zA-Z-][0-9a-zA-Z-]*))*)?(?:\+[0-9a-zA-Z-]+(?:\.[0-9a-zA-Z-]+)*)?)(?=[\s,]|"|$)`
 
 // language=jsunicoderegexp
 const SQUASH_MARKER = String.raw`(?i:amend!+|fixup!+|squash!+|!+amend\b|!+fixup\b|!+squash\b)`
