@@ -172,24 +172,24 @@ export function* useImperativeSubjects(
 
 		const canonicalFirstWord = firstToken.value.toLowerCase()
 
+		if (firstToken.type === "word" && canonicalFirstWord === "do") {
+			const nextToken = commit.subject.find(
+				(token) => token.range[0] >= firstToken.range[1] && token.type !== "whitespace",
+			)
+
+			// Accept 'do', but reject 'do not' unless whitelisted, regardless of whether 'do' is whitelisted.
+			if (nextToken?.value.toLowerCase() === "not" && !whitelist.has("do not")) {
+				yield subjectConcern(rule, commit.sha, { range: [firstToken.range[0], nextToken.range[1]] })
+			}
+
+			continue
+		}
+
 		if (
 			firstToken.type !== "word" ||
 			!(whitelist.has(canonicalFirstWord) || isImperativeVerb(canonicalFirstWord))
 		) {
-			if (canonicalFirstWord !== "do") {
-				yield subjectConcern(rule, commit.sha, { range: firstToken.range })
-			} else {
-				const nextToken = commit.subject.find(
-					(token) => token.range[0] >= firstToken.range[1] && token.type !== "whitespace",
-				)
-
-				// Accept 'do', but reject 'do not' unless whitelisted.
-				if (nextToken?.value.toLowerCase() === "not" && !whitelist.has("do not")) {
-					yield subjectConcern(rule, commit.sha, {
-						range: [firstToken.range[0], nextToken.range[1]],
-					})
-				}
-			}
+			yield subjectConcern(rule, commit.sha, { range: firstToken.range })
 		}
 	}
 }
