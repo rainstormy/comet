@@ -42,13 +42,12 @@
 		"strip-json-comments": "catalog:",
 		"typescript": "catalog:",
 		"valibot": "catalog:",
-		"vite-plus": "catalog:",
-		"vitest": "catalog:"
+		"vite-plus": "catalog:"
 	},
 	"devEngines": {
 		"packageManager": {
 			"name": "pnpm",
-			"version": "12.18.0",
+			"version": "12.24.0",
 			"onFail": "download"
 		},
 		"runtime": {

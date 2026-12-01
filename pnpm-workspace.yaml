@@ -25,7 +25,7 @@ catalog:
 
   # Lefthook is a Git hooks manager.
   # https://lefthook.dev
-  lefthook: 2.2.2
+  lefthook: 2.2.4
 
   # publint is a linter of npm package manifests.
   # https://publint.dev/docs
@@ -33,7 +33,7 @@ catalog:
 
   # This library removes comments from JSON content, allowing us to read `.jsonc` files.
   # https://github.com/sindresorhus/strip-json-comments
-  strip-json-comments: 5.0.3
+  strip-json-comments: 5.1.0
 
   # The official 'tsc' CLI for TypeScript, including the language service (LSP) and Go-powered compiler (tsgo).
   # https://www.typescriptlang.org
@@ -46,33 +46,18 @@ catalog:
   # Vite+ is a unified toolchain and task runner for Oxfmt (an opinionated code formatter), Oxlint (a TypeScript linter), tsdown (a bundler), Vite, and Vitest.
   # It is also a version manager of Node.js and pnpm.
   # https://viteplus.dev
-  vite-plus: 1.5.1
-
-  # Vitest is a unit testing framework.
-  # It is also provided by Vite+, but IDE tooling (such as the test runner in IntelliJ IDEA) currently expects the Vitest CLI to exist on the PATH.
-  # https://vitest.dev
-  vitest: 5.1.0
-
-# Consolidate tool versions provided by Vite+ with the ones specified in the catalog.
-overrides:
-  vitest: 'catalog:'
+  vite-plus: 1.8.0
 
 # Let some packages bypass the minimum release age requirement to allow urgent security upgrades to be installed despite being less than 3 days old.
-minimumReleaseAgeExclude:
-  - '@voidzero-dev/vite-plus-core@1.5.1'
-  - '@voidzero-dev/vite-plus-darwin-arm64@1.5.1'
-  - '@voidzero-dev/vite-plus-darwin-x64@1.5.1'
-  - '@voidzero-dev/vite-plus-linux-arm64-gnu@1.5.1'
-  - '@voidzero-dev/vite-plus-linux-arm64-musl@1.5.1'
-  - '@voidzero-dev/vite-plus-linux-x64-gnu@1.5.1'
-  - '@voidzero-dev/vite-plus-linux-x64-musl@1.5.1'
-  - '@voidzero-dev/vite-plus-win32-arm64-msvc@1.5.1'
-  - '@voidzero-dev/vite-plus-win32-x64-msvc@1.5.1'
-  - vite-plus@1.5.1
+minimumReleaseAgeExclude: []
 
 # Disallow all script execution during package installation.
 allowBuilds:
   lefthook: false
+
+# Expose the Vitest module provided by Vite+ to help the test runner in IntelliJ IDEA locate the Vitest CLI and to allow imports from `vitest` instead of `vite-plus/test`.
+publicHoistPattern:
+  - vitest
 
 # Be very strict about third-party dependencies to reduce the risk of supply chain attacks.
 # https://pnpm.io/blog/2025/12/05/newsroom-npm-supply-chain-security
