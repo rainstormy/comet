@@ -5,6 +5,8 @@ This file documents all notable changes to this project.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0), and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ## [Unreleased]
+
+## [2.1.3] - 2026-12-01
 ### Changed
 - `useImperativeSubjects`: Reject `do not` and modal verbs (`can`, `could`, `may`, `might`, `must`, `ought`, `shall`, `should`, `will`, `would`) unless whitelisted.
 
@@ -174,7 +176,8 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0), 
 - New rule: `no-trailing-punctuation-in-subject-lines`.
 - New rule: `no-unexpected-whitespace`.
 
-[unreleased]: https://github.com/rainstormy/comet/compare/v2.1.2...HEAD
+[unreleased]: https://github.com/rainstormy/comet/compare/v2.1.3...HEAD
+[2.1.3]: https://github.com/rainstormy/comet/compare/v2.1.2...v2.1.3
 [2.1.2]: https://github.com/rainstormy/comet/compare/v2.1.1...v2.1.2
 [2.1.1]: https://github.com/rainstormy/comet/compare/v2.1.0...v2.1.1
 [2.1.0]: https://github.com/rainstormy/comet/compare/v2.0.0...v2.1.0
