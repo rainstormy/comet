@@ -23,11 +23,22 @@ const enabledWhitelist = emptyRulesetConfiguration({
 		options: { whitelist: ["chatify", "DECKENIZE"] },
 	},
 })
-
 const enabledModalVerbWhitelist = emptyRulesetConfiguration({
 	[rule]: {
 		level: "error",
 		options: { whitelist: ["Should", "won't", "does", "do not"] },
+	},
+})
+const enabledDoWhitelist = emptyRulesetConfiguration({
+	[rule]: {
+		level: "error",
+		options: { whitelist: ["do"] },
+	},
+})
+const enabledDoAndDoNotWhitelist = emptyRulesetConfiguration({
+	[rule]: {
+		level: "error",
+		options: { whitelist: ["do", "do not"] },
 	},
 })
 
@@ -260,6 +271,54 @@ describe.each`
 					subjectConcern(rule, commit.sha, { range: props.expectedRange }),
 				])
 			})
+		})
+	},
+)
+
+describe.each`
+	subject                                | expectedRange
+	${"Do not merge this"}                 | ${[0, 6]}
+	${"DO NOT water the office plants"}    | ${[0, 6]}
+	${"feat: Do not crash on empty input"} | ${[6, 12]}
+	${"fixup! do  NOT panic at the disco"} | ${[7, 14]}
+`(
+	"when the subject of $subject starts with the phrase `do not` and `do` is whitelisted",
+	(props: { subject: string; expectedRange: CharacterRange }) => {
+		const commit = fakeCommit({ message: props.subject })
+
+		describe("and `do not` is not whitelisted", () => {
+			const actualConcerns = mapCommitsToConcerns([commit], enabledDoWhitelist)
+
+			it("raises a concern about the phrase `do not`", () => {
+				expect(actualConcerns).toEqual<Concerns>([
+					subjectConcern(rule, commit.sha, { range: props.expectedRange }),
+				])
+			})
+		})
+
+		describe("and `do not` is whitelisted", () => {
+			const actualConcerns = mapCommitsToConcerns([commit], enabledDoAndDoNotWhitelist)
+
+			it("does not raise any concerns", () => {
+				expect(actualConcerns).toEqual<Concerns>([])
+			})
+		})
+	},
+)
+
+describe.each`
+	subject
+	${"Do the dishes"}
+	${"do nothing until the kettle whistles"}
+	${"feat: Do notes about the release"}
+`(
+	"when the subject of $subject starts with the bare word `do` and `do` is whitelisted",
+	(props: { subject: string }) => {
+		const commit = fakeCommit({ message: props.subject })
+		const actualConcerns = mapCommitsToConcerns([commit], enabledDoWhitelist)
+
+		it("does not raise any concerns", () => {
+			expect(actualConcerns).toEqual<Concerns>([])
 		})
 	},
 )
