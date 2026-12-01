@@ -67,6 +67,8 @@ It disregards the following kinds of tokens before the first word:
 The first word must be an imperative verb from the built-in list or the `whitelist`.
 If Comet does not recognise a verb, add it to the `whitelist`.
 
+The phrase `do not` and modal verbs like `can`, `may`, `must`, `should`, and `will` are rejected unless added to the `whitelist`.
+
 ## Options
 
 - `whitelist` (array of case-insensitive strings): Custom words to accept in addition to the built-in list of verbs. Default value: `[]`.
@@ -108,6 +110,14 @@ formatting
 
 ```
 The retry policy works
+```
+
+```
+Should retry failed requests
+```
+
+```
+Do not crash on empty input
 ```
 
 ### Accepted ✅
