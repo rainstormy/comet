@@ -78,12 +78,12 @@ ${grey`{
     "$schema": "https://unpkg.com/@rainstormy/comet@${getPackageVersion()}/schema.json",
     "rules": {
         "noMergeCommits": "error",
-        "noSquashCommits": "error",
+        "noSquashMarkers": "error",
         "useConciseSubjects": {
             "level": "error",
             "options": { "maxLength": 50 }
         },
-        "useSignedCommits": "error",
+        "useSignedCommits": "error"
     }
 }`}
 
