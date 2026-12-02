@@ -1,7 +1,9 @@
 import ansis, { bold, gray as grey, red } from "ansis"
+import * as v from "valibot"
 import { beforeEach, describe, expect, it } from "vitest"
 import { fakeCrudeCommit } from "#commits/CrudeCommit.fakes.ts"
 import { mockGitBranchCrudeCommits } from "#commits/git/GetGitBranchCrudeCommits.fakes.ts"
+import { JSON_CONFIGURATION_DTO } from "#configurations/json/dtos/JsonConfigurationDto.ts"
 import {
 	COMMAND_LINE_OPTION_SCHEMA,
 	commandLineProgram,
@@ -55,6 +57,19 @@ describe("the help text", () => {
 		for (const line of lines) {
 			expect(line.length, `This line is too long:\n${line}\n`).toBeLessThanOrEqual(80)
 		}
+	})
+
+	describe("the example configuration", () => {
+		const exampleConfiguration = lines.slice(lines.indexOf("{"), lines.indexOf("}") + 1).join("\n")
+
+		it("is strictly valid JSON", () => {
+			expect(() => JSON.parse(exampleConfiguration)).not.toThrow()
+		})
+
+		it("conforms to the configuration schema", () => {
+			const json: unknown = JSON.parse(exampleConfiguration)
+			expect(() => v.parse(JSON_CONFIGURATION_DTO, json)).not.toThrow()
+		})
 	})
 })
 
