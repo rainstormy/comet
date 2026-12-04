@@ -1,5 +1,3 @@
-import { binarySearchIndexOf } from "#utilities/Arrays.ts"
-
 export const SORTED_IMPERATIVE_VERBS: Array<string> = [
 	"abandon",
 	"abase",
@@ -5099,8 +5097,10 @@ export const SORTED_IMPERATIVE_VERBS: Array<string> = [
 	"zoom",
 ]
 
+const imperativeVerbs = new Set(SORTED_IMPERATIVE_VERBS)
+
 export function isImperativeVerb(word: string): boolean {
-	return binarySearchIndexOf(SORTED_IMPERATIVE_VERBS, word) !== -1
+	return imperativeVerbs.has(word)
 }
 
 export const SORTED_MODAL_VERBS: Array<string> = [
@@ -5117,6 +5117,8 @@ export const SORTED_MODAL_VERBS: Array<string> = [
 	"would",
 ]
 
+const modalVerbs = new Set(SORTED_MODAL_VERBS)
+
 export function isModalVerb(word: string): boolean {
-	return binarySearchIndexOf(SORTED_MODAL_VERBS, word) !== -1
+	return modalVerbs.has(word)
 }
