@@ -7,6 +7,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0), 
 ## [Unreleased]
 ### Fixed
 - Make the example configuration in the CLI `--help` valid.
+- `useImperativeSubjects`: Accept `autocapitalise`/`autocapitalize`, `autoclave`, `backpropagate`, `backstop`, `backtest`, `bin`, `binarise`/`binarize`, `blackhole`, `blog`, `blueprint`, `bluff`, `caption`, `copyedit`, `deblur`, `debone`, `despawn`, `recluster`, `recompress`, `redock`, `redownload`, `redraft`, `reembed`, `reencrypt`, `refile`, `refilter`, `refinance`, `reflash`, `reglaze`, `regrade`, `regraft`, `rehost`, `rehouse`, `reidentify`, `reinject`, `reorient`/`reorientate`, `repaginate`, `repost`, `repot`, `resegment`, `reselect`, `respawn`, `respecify`, `respool`, `respray`, `resubscribe`, `rethread`, `retile`, `retime`, `retool`, `retransmit`, `retweet`, `retype`, `reunify`, `source`, `spook`, `spool`, `tweet`, `uglify`, `ululate`, `unalias`, `unban`, `unbar`, `unbend`, `unbolt`, `unbookmark`, `uncompress`, `unconfigure`, `unenroll`, `unfavorite`/`unfavourite`, `unfetter`, `unflag`, `unjam`, `unloose`, `unmake`, `unmap`, `unmark`, `unmock`, `unquarantine`, `unspool`, `unstack`, `unstar`, `unstick`, `unstitch`, `unstrap`, `unstring`, `unsuspend`.
 
 ## [2.1.3] - 2026-12-01
 ### Changed
