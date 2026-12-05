@@ -8,12 +8,16 @@ export async function runCommand(program: string, ...args: Array<string>): Promi
 
 		const childProcess = spawn(program, args)
 
-		childProcess.stdout.on("data", (data) => {
-			stdout += data.toString()
+		// Decode the output as a stream to avoid garbling multi-byte characters split across chunks.
+		childProcess.stdout.setEncoding("utf8")
+		childProcess.stderr.setEncoding("utf8")
+
+		childProcess.stdout.on("data", (data: string) => {
+			stdout += data
 		})
 
-		childProcess.stderr.on("data", (data) => {
-			stderr += data.toString()
+		childProcess.stderr.on("data", (data: string) => {
+			stderr += data
 		})
 
 		childProcess.on("close", (exitCode) => {

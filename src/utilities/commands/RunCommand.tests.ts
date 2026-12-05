@@ -20,6 +20,26 @@ describe("when the program exits with code 0", () => {
 	})
 })
 
+describe("when a multi-byte character in the standard output is split across chunks", () => {
+	let actualOutput: string
+
+	beforeEach(async () => {
+		// The first two bytes of `🎉` (F0 9F 8E 89) are written separately from the last two bytes.
+		actualOutput = await runCommand(
+			node,
+			"-e",
+			String.raw`
+				process.stdout.write(Buffer.from([0xf0, 0x9f]))
+				setTimeout(() => process.stdout.write(Buffer.from([0x8e, 0x89, 0x0a])), 50)
+			`,
+		)
+	})
+
+	it("decodes the character correctly", () => {
+		expect(actualOutput).toBe("🎉")
+	})
+})
+
 describe.each`
 	args
 	${["one two", "three"]}
@@ -67,6 +87,28 @@ describe("when the program exits with a non-zero exit code", () => {
 			"message",
 			expect.stringContaining("with exit code 3:\n\nboom"),
 		)
+	})
+})
+
+describe("when a multi-byte character in the error log is split across chunks", () => {
+	let actualError: unknown
+
+	beforeEach(async () => {
+		actualError = await runCommand(
+			node,
+			"-e",
+			String.raw`
+				process.stderr.write(Buffer.from([0xf0, 0x9f]))
+				setTimeout(() => {
+					process.stderr.write(Buffer.from([0x8e, 0x89, 0x0a]))
+					process.exitCode = 1
+				}, 50)
+			`,
+		).catch((error: unknown) => error)
+	})
+
+	it("decodes the character correctly in the message", () => {
+		expect(actualError).toHaveProperty("message", expect.stringContaining("🎉"))
 	})
 })
 
