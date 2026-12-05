@@ -5,31 +5,34 @@
 ## Tooling configuration (e.g. agent harnesses and IDE settings)
 #  These files often contain personalised settings and sometimes also sensitive information.
 #  Keep them on your computer and add generic, shareable files to the `tools` directory instead.
-.agents/plans/
-.beads/
-.claude/
-.codex/
-.cursor/
-.gemini/
-.idea/
-.junie/
-.opencode/
-.omo/
-.run/
-.vscode/
-.zed/
+#  For agent-specific instructions, create a symlink to `AGENTS.md` and the `.agents` directory.
+.agents/plans
+.beads
+.claude
+.codex
+.cursor
+.gemini
+.idea
+.junie
+.opencode
+.omo
+.run
+.vscode
+.zed
 *.local
 *.local.*
 *-local.*
 .mcp.json
+CLAUDE.md
+GEMINI.md
 
 ## Temporary artefacts
 #  These files are automatically generated.
-.vitest/
+.vitest
 dist/*
 !dist/main-gha.mjs
 !dist/schema.json
-node_modules/
+node_modules
 *~
 .DS_Store
 Thumbs.db

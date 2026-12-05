@@ -67,7 +67,7 @@ This section describes the necessary steps for you to start coding in this proje
 
 ### Set up the workspace
 
-1. Install dependencies, enable Git hooks, and generate local IDE workspaces:
+1. Install dependencies, enable Git hooks, create symlinks for agent harnesses like Claude Code, and generate local IDE workspaces:
 
    ```shell
    vpr setup
