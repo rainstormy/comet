@@ -41,6 +41,7 @@ vi.mock(import("#utilities/files/Files.ts"), () => ({
 		}
 	}),
 	copyDirectory: vi.fn(),
+	createSymbolicLink: vi.fn(),
 }))
 
 const contentsByPath = new Map<string, string>()

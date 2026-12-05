@@ -1,9 +1,11 @@
-import { access, constants, cp, mkdir, readFile } from "node:fs/promises"
+import { access, constants, cp, lstat, mkdir, readFile, symlink, unlink } from "node:fs/promises"
 import { dirname, extname, isAbsolute, normalize, relative, resolve } from "node:path"
 import process from "node:process"
 import stripJsonComments from "strip-json-comments"
 import type { JsonValue } from "#types/JsonValue.ts"
 import { assertError } from "#utilities/Assertions.ts"
+
+const projectDirectory = resolve(import.meta.dirname, "../../..")
 
 export async function isReadableFile(path: string): Promise<boolean> {
 	try {
@@ -45,10 +47,33 @@ export async function copyDirectory(
 	relativeSourcePath: string,
 	relativeDestinationPath: string,
 ): Promise<void> {
-	const projectDirectory = resolve(import.meta.dirname, "../../..")
 	const sourcePath = resolve(projectDirectory, relativeSourcePath)
 	const destinationPath = resolve(projectDirectory, relativeDestinationPath)
 
 	await mkdir(destinationPath, { recursive: true })
 	await cp(sourcePath, destinationPath, { recursive: true })
+}
+
+export async function createSymbolicLink(
+	relativeAliasPath: string,
+	relativeTargetPath: string,
+): Promise<void> {
+	const linkPath = resolve(projectDirectory, relativeAliasPath)
+	const targetPath = relative(dirname(linkPath), resolve(projectDirectory, relativeTargetPath))
+
+	// Replace an existing symbolic link, but never delete a regular file or directory at the link path.
+	if (await isSymbolicLink(linkPath)) {
+		await unlink(linkPath)
+	}
+
+	await symlink(targetPath, linkPath)
+}
+
+async function isSymbolicLink(path: string): Promise<boolean> {
+	try {
+		const stats = await lstat(path)
+		return stats.isSymbolicLink()
+	} catch {
+		return false
+	}
 }
