@@ -8,6 +8,8 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0), 
 ### Fixed
 - Decode local Git logs as UTF-8 streams to prevent corruption of non-ASCII characters in large Git logs.
 - Make the example configuration in the CLI `--help` valid.
+- `noUnexpectedPunctuation`, `useConciseSubjects`, `useLineWrapping`: Report character ranges correctly for subjects and body lines with astral characters like emoji.
+- `noUnexpectedPunctuation`: Highlight trailing emoji shortcodes correctly after emoji with variation selectors or zero-width joiners.
 - `useImperativeSubjects`: Accept `autocapitalise`/`autocapitalize`, `autoclave`, `backpropagate`, `backstop`, `backtest`, `bin`, `binarise`/`binarize`, `blackhole`, `blog`, `blueprint`, `bluff`, `caption`, `copyedit`, `deblur`, `debone`, `despawn`, `recluster`, `recompress`, `redock`, `redownload`, `redraft`, `reembed`, `reencrypt`, `refile`, `refilter`, `refinance`, `reflash`, `reglaze`, `regrade`, `regraft`, `rehost`, `rehouse`, `reidentify`, `reinject`, `reorient`/`reorientate`, `repaginate`, `repost`, `repot`, `resegment`, `reselect`, `respawn`, `respecify`, `respool`, `respray`, `resubscribe`, `rethread`, `retile`, `retime`, `retool`, `retransmit`, `retweet`, `retype`, `reunify`, `source`, `spook`, `spool`, `tweet`, `uglify`, `ululate`, `unalias`, `unban`, `unbar`, `unbend`, `unbolt`, `unbookmark`, `uncompress`, `unconfigure`, `unenroll`, `unfavorite`/`unfavourite`, `unfetter`, `unflag`, `unjam`, `unloose`, `unmake`, `unmap`, `unmark`, `unmock`, `unquarantine`, `unspool`, `unstack`, `unstar`, `unstick`, `unstitch`, `unstrap`, `unstring`, `unsuspend`.
 
 ## [2.1.3] - 2026-12-01

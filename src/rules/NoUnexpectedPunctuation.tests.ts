@@ -42,6 +42,8 @@ describe.each`
 	${"Update the README!!  "}                           | ${[17, 19]}
 	${"Hide a cheerful easter egg :joy:"}                | ${[27, 32]}
 	${"Leave a note :slightly_smiling_face:"}            | ${[13, 36]}
+	${"Add ❤️ :tada:"}                                   | ${[7, 13]}
+	${"Welcome 👩‍💻 :wave:"}                               | ${[14, 20]}
 	${"Signal success :-)"}                              | ${[15, 18]}
 	${"Signal approval =)"}                              | ${[16, 18]}
 	${"Celebrate the tiny victory ^_^"}                  | ${[27, 30]}
@@ -52,6 +54,8 @@ describe.each`
 	${'Rename the label"'}                               | ${[16, 17]}
 	${"we rule`"}                                        | ${[7, 8]}
 	${"fixup! Reheat the leftovers!"}                    | ${[27, 28]}
+	${"Add 🎉🎉"}                                        | ${[4, 8]}
+	${"Ship the robot butler 🤖!"}                       | ${[22, 25]}
 `(
 	"when the subject of $subject contains unexpected trailing punctuation",
 	(props: { subject: string; expectedRange: CharacterRange }) => {

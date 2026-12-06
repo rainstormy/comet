@@ -140,21 +140,17 @@ export function* noUnexpectedPunctuation(
 			continue
 		}
 
-		const lastTokenIndex = commit.subject.findLastIndex(isNotToken("issuelink", "whitespace"))
-		const lastToken = commit.subject[lastTokenIndex]
+		const lastToken = commit.subject.findLast(isNotToken("issuelink", "whitespace"))
 
 		if (lastToken?.type === "punctuation") {
-			const formattedSubject = commit.subject
-				.slice(0, lastTokenIndex + 1)
-				.map((token) => token.value)
-				.join("")
+			const subjectUntilLastToken = commit.rawSubject.slice(0, lastToken.range[1])
 
-			if (!ALLOWED_PUNCTUATION_REGEX.test(formattedSubject)) {
-				const emojiShortcodeMatch = TRAILING_EMOJI_SHORTCODE_REGEX.exec(formattedSubject)
+			if (!ALLOWED_PUNCTUATION_REGEX.test(subjectUntilLastToken)) {
+				const emojiShortcodeMatch = TRAILING_EMOJI_SHORTCODE_REGEX.exec(subjectUntilLastToken)
 				const concernRange: CharacterRange =
 					emojiShortcodeMatch === null
 						? lastToken.range
-						: [emojiShortcodeMatch.index, emojiShortcodeMatch.index + emojiShortcodeMatch[0].length]
+						: [emojiShortcodeMatch.index, lastToken.range[1]]
 
 				yield subjectConcern(rule, commit.sha, { range: concernRange })
 			}

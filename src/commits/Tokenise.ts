@@ -233,10 +233,14 @@ function tokenise(rawText: string, regex: RegExp): Tokens {
 			tokens.push(tokenOf("word", value, segment.index))
 		} else if (type === "squash" && !squashEnabled) {
 			tokens.push(...splitSquashTokens(value, segment.index))
-		} else if (type === "punctuation" && lastToken?.type === "punctuation") {
-			// Append to the existing punctuation token.
+		} else if (
+			type === "punctuation" &&
+			lastToken?.type === "punctuation" &&
+			lastToken.range[1] === segment.index
+		) {
+			// Append to the adjacent punctuation token.
 			lastToken.value += value
-			lastToken.range[1] += 1
+			lastToken.range[1] += value.length // Astral characters such as emoji take up two UTF-16 code units.
 		} else {
 			tokens.push(tokenOf(type, value, segment.index))
 		}

@@ -21,6 +21,8 @@ export type Commit = {
 	committerEmail: string
 	isMergeCommit: boolean
 	hasSignature: boolean
+	rawSubject: string
+	rawBodyLines: Array<string>
 	subject: Tokens
 	bodyLines: Array<Tokens>
 }
@@ -46,6 +48,8 @@ export function mapCrudeCommitToCommit(
 		authorEmail: crudeCommit.authorEmail,
 		committerName: crudeCommit.committerName,
 		committerEmail: crudeCommit.committerEmail,
+		rawSubject: crudeSubject,
+		rawBodyLines: crudeBodyLines,
 		subject: tokeniseSubject(crudeSubject, patterns),
 		bodyLines: tokeniseBodyLines(crudeBodyLines, patterns),
 	}

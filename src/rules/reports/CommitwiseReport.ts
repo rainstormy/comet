@@ -1,6 +1,6 @@
 import { bold, gray as grey, red } from "ansis"
 import type { Commit, Commits } from "#commits/Commit.ts"
-import { type Tokens, isToken, tokenRangeEnd } from "#commits/Token.ts"
+import { isToken, tokenRangeEnd } from "#commits/Token.ts"
 import type { Configuration } from "#configurations/GetConfiguration.ts"
 import type { RuleKey, RulesetConfiguration } from "#configurations/RulesetConfiguration.ts"
 import type { BodyLineConcern } from "#rules/concerns/BodyLineConcern.ts"
@@ -89,7 +89,7 @@ function formatCommitConcern(
 	const message = commitRuleMessage(concern, configuration)
 
 	const shortSha = getShortSha(commit)
-	const subject = getSubject(commit)
+	const subject = commit.rawSubject
 
 	const offset = SHORT_SHA_LENGTH - RANGE_PREFIX.length + 1
 
@@ -118,7 +118,7 @@ function formatSubjectConcern(
 	const anchoredRight = violationLength < offset + longHalfLength
 
 	const shortSha = getShortSha(commit)
-	const subject = formatTokens(commit.subject)
+	const subject = commit.rawSubject
 
 	const rangeLine = indentString(formatRange(concern.range, anchoredRight), offset)
 	const messageLines = anchoredRight
@@ -150,12 +150,12 @@ function formatBodyLineConcern(
 	const anchoredRight = rightMessageOffset >= 0
 
 	const shortSha = getShortSha(commit)
-	const subject = formatTokens(commit.subject)
+	const subject = commit.rawSubject
 
-	const precedingBodyLine = getBodyLine(commit.bodyLines, concern.lineNumber - 1, gutterWidth)
+	const precedingBodyLine = getBodyLine(commit.rawBodyLines, concern.lineNumber - 1, gutterWidth)
 	const blockHeadLines = `${indentString(grey`╭──`, gutterWidth)}\n${precedingBodyLine}`
 
-	const concernedBodyLine = getBodyLine(commit.bodyLines, concern.lineNumber, gutterWidth, true)
+	const concernedBodyLine = getBodyLine(commit.rawBodyLines, concern.lineNumber, gutterWidth, true)
 
 	const rangeLine = `${concernGutter}${indentString(
 		formatRange(concern.range, anchoredRight),
@@ -164,7 +164,7 @@ function formatBodyLineConcern(
 
 	// The sidenote's trailing newline separates the message from a succeeding body line.
 	// It is trimmed from the plain message, because colour codes would otherwise follow the newline and survive trimming.
-	const succeedingBodyLine = getBodyLine(commit.bodyLines, concern.lineNumber + 1, gutterWidth)
+	const succeedingBodyLine = getBodyLine(commit.rawBodyLines, concern.lineNumber + 1, gutterWidth)
 	const separatedMessage = succeedingBodyLine === "" ? trimSidenote(message) : message
 
 	const messageLines = anchoredRight
@@ -177,26 +177,24 @@ function formatBodyLineConcern(
 }
 
 function getBodyLine(
-	bodyLines: Array<Tokens>,
+	rawBodyLines: Array<string>,
 	lineNumber: number,
 	gutterWidth: number,
 	isConcernedLine = false,
 ): string {
-	const bodyLine = bodyLines[lineNumber] ?? null
+	const rawBodyLine = rawBodyLines[lineNumber] ?? null
 
-	if (bodyLine === null) {
+	if (rawBodyLine === null) {
 		return ""
 	}
 
 	const formattedLineNumber = (lineNumber + 1).toString().padStart(gutterWidth - 3, " ")
 
-	const text = formatTokens(bodyLine)
-
 	if (isConcernedLine) {
-		return `${red`•`} ${grey`${bold`${formattedLineNumber}`} │`} ${text}\n`
+		return `${red`•`} ${grey`${bold`${formattedLineNumber}`} │`} ${rawBodyLine}\n`
 	}
 
-	return `  ${grey`${formattedLineNumber} │ ${text}`}\n`
+	return `  ${grey`${formattedLineNumber} │ ${rawBodyLine}`}\n`
 }
 
 function formatUserIdentityConcern(
@@ -208,7 +206,7 @@ function formatUserIdentityConcern(
 	const message = userIdentityRuleMessage(concern, configuration)
 
 	const shortSha = getShortSha(commit)
-	const subject = getSubject(commit)
+	const subject = commit.rawSubject
 	const identityKey = getIdentityKey(concern)
 	const identityValue = getIdentityValue(concern, commit)
 
@@ -226,10 +224,6 @@ function getShortSha(commit: Commit): string {
 	return commit.sha !== null
 		? grey`${commit.sha.slice(0, SHORT_SHA_LENGTH)}`
 		: grey.italic`${PENDING_SHA_LABEL}`
-}
-
-function getSubject(commit: Commit): string {
-	return formatTokens(commit.subject)
 }
 
 function getIdentityKey(concern: UserIdentityConcern): string {
@@ -516,10 +510,6 @@ function getRuleOptions<Key extends RuleKey>(
 	configuration: Configuration,
 ): RulesetConfiguration[Key]["options"] {
 	return configuration.rules[rule].options
-}
-
-function formatTokens(tokens: Tokens): string {
-	return tokens.map((token) => token.value).join("")
 }
 
 function formatList(heading: string, items: Array<string>, trailer = ""): string {

@@ -414,6 +414,65 @@ Found 1 concern in 1 commit.`.trim(),
 	})
 })
 
+describe("when 'noExcessiveWhitespace' has a concern about characters 18-20 of the subject with mathematical script letters", () => {
+	const configuration = fakeConfiguration()
+	const fakeCommit = fakeCommitFactory(configuration.tokens)
+
+	const commit = fakeCommit({
+		sha: "8a47e2c0d1f9356b7e0a4c28d95f1b3a60e7d4c2",
+		message: "Rename the 𝒳 axis  to 𝒴",
+	})
+	const concern = subjectConcern("noExcessiveWhitespace", commit.sha, { range: [18, 20] })
+
+	it("describes the rule violation in the subject", () => {
+		const actualOutput = commitwiseReport([concern], [commit], configuration)
+		expect(actualOutput).toBe(
+			`
+${grey`8a47e2c`} Rename the 𝒳 axis  to 𝒴
+                          ${red`┬─`}
+                          ${red`╰─ Delete excessive whitespace.`}
+                          ${red`   ${ruleLink("noExcessiveWhitespace")}`}
+
+Found 1 concern in 1 commit.`.trim(),
+		)
+	})
+})
+
+describe("when 'noExcessiveWhitespace' has a concern about characters 7-9 of the subject with an emoji variation selector", () => {
+	const configuration = fakeConfiguration()
+	const fakeCommit = fakeCommitFactory(configuration.tokens)
+
+	const commit = fakeCommit({
+		sha: "c3d90a5e18f74b26a0e5d7193b4c8f62e1a07d95",
+		message: "Love \u2764\uFE0F  hearts",
+	})
+	const concern = subjectConcern("noExcessiveWhitespace", commit.sha, { range: [7, 9] })
+
+	it("prints the subject exactly as committed", () => {
+		const actualOutput = commitwiseReport([concern], [commit], configuration)
+		expect(actualOutput).toContain("Love \u2764\uFE0F  hearts")
+	})
+})
+
+describe("when 'noExcessiveWhitespace' has a concern about characters 11-13 of a body line with combining characters", () => {
+	const configuration = fakeConfiguration()
+	const fakeCommit = fakeCommitFactory(configuration.tokens)
+
+	const commit = fakeCommit({
+		sha: "e8a41b7d02c95f36d1a8e4b70c2f93a5d6e1b840",
+		message: "Serve the espresso\n\nOrder cafe\u0301  au lait and \u{1F469}\u200D\u{1F4BB}  tea.",
+	})
+	const concern = bodyLineConcern("noExcessiveWhitespace", commit.sha, {
+		lineNumber: 1,
+		range: [11, 13],
+	})
+
+	it("prints the body line exactly as committed", () => {
+		const actualOutput = commitwiseReport([concern], [commit], configuration)
+		expect(actualOutput).toContain("Order cafe\u0301  au lait and \u{1F469}\u200D\u{1F4BB}  tea.")
+	})
+})
+
 describe("when 'noExcessiveWhitespace' has a concern about characters 9-12 of a body line", () => {
 	const configuration = fakeConfiguration()
 	const fakeCommit = fakeCommitFactory(configuration.tokens)
@@ -471,6 +530,37 @@ ${red`•`} ${grey`${bold`3`} │`} The blue vault    needs a quieter alarm.
     ${grey`· `}               ${red`╰─ Delete excessive whitespace.`}
     ${grey`· `}               ${red`   ${ruleLink("noExcessiveWhitespace")}`}
   ${grey`4 │ Last note keeps watch.`}
+    ${grey`╰──`}
+
+Found 1 concern in 1 commit.`.trim(),
+		)
+	})
+})
+
+describe("when 'noExcessiveWhitespace' has a concern about characters 12-15 of a body line with an emoji", () => {
+	const configuration = fakeConfiguration()
+	const fakeCommit = fakeCommitFactory(configuration.tokens)
+
+	const commit = fakeCommit({
+		sha: "5b0e7d1c93a4f28e6d0b4a7c1f95e3d28a6b0c47",
+		message: "Launch the rocket garden\n\nThe 🚀 prize   counter now accepts moon rocks.",
+	})
+	const concern = bodyLineConcern("noExcessiveWhitespace", commit.sha, {
+		lineNumber: 1,
+		range: [12, 15],
+	})
+
+	it("describes the rule violation in the body line", () => {
+		const actualOutput = commitwiseReport([concern], [commit], configuration)
+		expect(actualOutput).toBe(
+			`
+${grey`5b0e7d1`} Launch the rocket garden
+    ${grey`╭──`}
+  ${grey`1 │ `}
+${red`•`} ${grey`${bold`2`} │`} The 🚀 prize   counter now accepts moon rocks.
+    ${grey`· `}            ${red`─┬─`}
+    ${grey`· `}             ${red`╰─ Delete excessive whitespace.`}
+    ${grey`· `}             ${red`   ${ruleLink("noExcessiveWhitespace")}`}
     ${grey`╰──`}
 
 Found 1 concern in 1 commit.`.trim(),
@@ -943,6 +1033,30 @@ ${grey`926af33`} the moon laser is operating!!!! #42
                                    ${red`──┬─`}
        ${red`Remove trailing punctuation. ─╯`}
        ${red`${ruleLink("noUnexpectedPunctuation")}`}
+
+Found 1 concern in 1 commit.`.trim(),
+		)
+	})
+})
+
+describe("when 'noUnexpectedPunctuation' has a concern about characters 22-25 of the subject with an emoji", () => {
+	const configuration = fakeConfiguration()
+	const fakeCommit = fakeCommitFactory(configuration.tokens)
+
+	const commit = fakeCommit({
+		sha: "c27e9a4d0b8316f5a2e47d90c1b3f68e5a7d2094",
+		message: "Ship the robot butler 🤖!",
+	})
+	const concern = subjectConcern("noUnexpectedPunctuation", commit.sha, { range: [22, 25] })
+
+	it("describes the rule violation in the subject", () => {
+		const actualOutput = commitwiseReport([concern], [commit], configuration)
+		expect(actualOutput).toBe(
+			`
+${grey`c27e9a4`} Ship the robot butler 🤖!
+                              ${red`─┬─`}
+ ${red`Remove trailing punctuation. ─╯`}
+ ${red`${ruleLink("noUnexpectedPunctuation")}`}
 
 Found 1 concern in 1 commit.`.trim(),
 		)
@@ -1454,6 +1568,32 @@ ${grey`be86674`} make a genuine attempt to fix the bugs that the users were comp
                                                                                 ${red`──┬─`}
                                    ${red`Shorten the subject to 72 characters or less. ─╯`}
                                    ${red`${ruleLink("useConciseSubjects")}`}
+
+Found 1 concern in 1 commit.`.trim(),
+		)
+	})
+})
+
+describe("when 'useConciseSubjects' has a concern about characters 50-52 of the subject with emojis", () => {
+	const configuration = fakeConfiguration({
+		useConciseSubjects: { options: { maxLength: 50 } },
+	})
+	const fakeCommit = fakeCommitFactory(configuration.tokens)
+
+	const commit = fakeCommit({
+		sha: "3d8f06b7e1a94c25f0d7b83a6e49c1257fa0d8e6",
+		message: "Celebrate the release of the new robot butler 🎉🎉🎉",
+	})
+	const concern = subjectConcern("useConciseSubjects", commit.sha, { range: [50, 52] })
+
+	it("describes the rule violation in the subject", () => {
+		const actualOutput = commitwiseReport([concern], [commit], configuration)
+		expect(actualOutput).toBe(
+			`
+${grey`3d8f06b`} Celebrate the release of the new robot butler 🎉🎉🎉
+                                                          ${red`─┬`}
+            ${red`Shorten the subject to 50 characters or less. ─╯`}
+            ${red`${ruleLink("useConciseSubjects")}`}
 
 Found 1 concern in 1 commit.`.trim(),
 		)
@@ -2237,6 +2377,40 @@ ${red`•`} ${grey`${bold`2`} │`} Read https://github.com/rainstormy/comet/pul
     ${grey`· `}                                                                                                                                  ${red`────────────┬───────────`}
     ${grey`· `}                                                                                           ${red`Wrap message body lines at 72 characters or less. ─╯`}
     ${grey`· `}                                                                                           ${red`${ruleLink("useLineWrapping")}`}
+    ${grey`╰──`}
+
+Found 1 concern in 1 commit.`.trim(),
+		)
+	})
+})
+
+describe("when 'useLineWrapping' has a concern about characters 71-73 of a body line with emojis", () => {
+	const configuration = fakeConfiguration({
+		useLineWrapping: { options: { maxLength: 72 } },
+	})
+	const fakeCommit = fakeCommitFactory(configuration.tokens)
+
+	const commit = fakeCommit({
+		sha: "e41a7c0d95b2f836a1c4e07d93b5a28f6c0e1d74",
+		message:
+			"Teach the printer some manners\n\nThe office printer finally learned to print in colour after a catnap 🎉🎉",
+	})
+	const concern = bodyLineConcern("useLineWrapping", commit.sha, {
+		lineNumber: 1,
+		range: [71, 73],
+	})
+
+	it("describes the rule violation in the body line", () => {
+		const actualOutput = commitwiseReport([concern], [commit], configuration)
+		expect(actualOutput).toBe(
+			`
+${grey`e41a7c0`} Teach the printer some manners
+    ${grey`╭──`}
+  ${grey`1 │ `}
+${red`•`} ${grey`${bold`2`} │`} The office printer finally learned to print in colour after a catnap 🎉🎉
+    ${grey`· `}                                                                       ${red`─┬`}
+    ${grey`· `}                     ${red`Wrap message body lines at 72 characters or less. ─╯`}
+    ${grey`· `}                     ${red`${ruleLink("useLineWrapping")}`}
     ${grey`╰──`}
 
 Found 1 concern in 1 commit.`.trim(),

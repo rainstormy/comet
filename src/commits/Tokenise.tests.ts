@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest"
-import { mapCrudeCommitToCommit } from "#commits/Commit.ts"
+import { type Commit, mapCrudeCommitToCommit } from "#commits/Commit.ts"
 import { fakeCrudeCommit } from "#commits/CrudeCommit.fakes.ts"
+import type { CrudeCommit } from "#commits/CrudeCommit.ts"
 import {
 	type Tokens,
 	code,
@@ -18,6 +19,7 @@ import {
 	word,
 } from "#commits/Token.ts"
 import { fakeTokenConfiguration } from "#commits/TokenConfiguration.fakes.ts"
+import type { TokenConfiguration } from "#commits/TokenConfiguration.ts"
 
 const configuration = fakeTokenConfiguration()
 
@@ -25,12 +27,12 @@ describe("when the commit message is empty", () => {
 	const crudeCommit = fakeCrudeCommit({ message: "" })
 
 	it("has an empty subject", () => {
-		const commit = mapCrudeCommitToCommit(crudeCommit, configuration)
+		const commit = tokeniseCommit(crudeCommit, configuration)
 		expect(commit.subject).toEqual<Tokens>([])
 	})
 
 	it("has no body lines", () => {
-		const commit = mapCrudeCommitToCommit(crudeCommit, configuration)
+		const commit = tokeniseCommit(crudeCommit, configuration)
 		expect(commit.bodyLines).toEqual<Array<Tokens>>([])
 	})
 })
@@ -53,12 +55,12 @@ describe.each`
 		const crudeCommit = fakeCrudeCommit({ message: props.message })
 
 		it("extracts word, whitespace, and punctuation tokens in the subject", () => {
-			const commit = mapCrudeCommitToCommit(crudeCommit, configuration)
+			const commit = tokeniseCommit(crudeCommit, configuration)
 			expect(commit.subject).toEqual(props.expectedSubject)
 		})
 
 		it("extracts word, whitespace, and punctuation tokens in the body lines", () => {
-			const commit = mapCrudeCommitToCommit(crudeCommit, configuration)
+			const commit = tokeniseCommit(crudeCommit, configuration)
 			expect(commit.bodyLines).toEqual(props.expectedBodyLines)
 		})
 	},
@@ -83,11 +85,66 @@ describe.each`
 		const crudeCommit = fakeCrudeCommit({ message: props.subject })
 
 		it("extracts each compound word as one word token", () => {
-			const commit = mapCrudeCommitToCommit(crudeCommit, configuration)
+			const commit = tokeniseCommit(crudeCommit, configuration)
 			expect(commit.subject).toEqual(props.expectedTokens)
 		})
 	},
 )
+
+describe.each`
+	subject                                  | expectedTokens
+	${"Fix bug!🎉 now"}                      | ${[word("Fix"), space(3), word("bug", 4), punctuation("!🎉", 7), space(10), word("now", 11)]}
+	${"Ship it 🎉🎉"}                        | ${[word("Ship"), space(4), word("it", 5), space(7), punctuation("🎉🎉", 8)]}
+	${"🚀🚀 Launch the hamsters into orbit"} | ${[punctuation("🚀🚀"), space(4), word("Launch", 5), space(11), word("the", 12), space(15), word("hamsters", 16), space(24), word("into", 25), space(29), word("orbit", 30)]}
+	${"beep! 🤖 boop!🔊🔊"}                  | ${[word("beep"), punctuation("!", 4), space(5), punctuation("🤖", 6), space(8), word("boop", 9), punctuation("!🔊🔊", 13)]}
+	${"Rename the 𝒳 axis to 𝒴"}              | ${[word("Rename"), space(6), word("the", 7), space(10), word("𝒳", 11), space(13), word("axis", 14), space(18), word("to", 19), space(21), word("𝒴", 22)]}
+`(
+	"when the subject of $subject contains characters outside the Basic Multilingual Plane",
+	(props: { subject: string; expectedTokens: Tokens }) => {
+		const crudeCommit = fakeCrudeCommit({ message: props.subject })
+
+		it("extracts tokens with ranges that span two UTF-16 code units per astral character", () => {
+			const commit = tokeniseCommit(crudeCommit, configuration)
+			expect(commit.subject).toEqual(props.expectedTokens)
+		})
+	},
+)
+
+describe.each`
+	body                                     | expectedBodyLines
+	${"Celebrate 🎉🚀!"}                     | ${[[word("Celebrate"), space(9), punctuation("🎉🚀!", 10)]]}
+	${"The price went up €💸💸 overnight."}  | ${[[word("The"), space(3), word("price", 4), space(9), word("went", 10), space(14), word("up", 15), space(17), punctuation("€💸💸", 18), space(23), word("overnight", 24), punctuation(".", 33)]]}
+	${"Point the arrows →🎯← at the target"} | ${[[word("Point"), space(5), word("the", 6), space(9), word("arrows", 10), space(16), punctuation("→🎯←", 17), space(21), word("at", 22), space(24), word("the", 25), space(28), word("target", 29)]]}
+`(
+	"when the body of $body contains characters outside the Basic Multilingual Plane",
+	(props: { body: string; expectedBodyLines: Array<Tokens> }) => {
+		const crudeCommit = fakeCrudeCommit({ message: `Throw a tiny party\n${props.body}` })
+
+		it("extracts tokens with ranges that span two UTF-16 code units per astral character", () => {
+			const commit = tokeniseCommit(crudeCommit, configuration)
+			expect(commit.bodyLines).toEqual(props.expectedBodyLines)
+		})
+	},
+)
+
+describe("when the subject contains punctuation separated by a character that no pattern matches", () => {
+	const crudeCommit = fakeCrudeCommit({ message: "Spread the love ❤️!!" })
+
+	it("keeps the punctuation on either side of the unmatched character in separate tokens", () => {
+		// The variation selector U+FE0F is not tokenised, so the tokens are not contiguous.
+		const commit = mapCrudeCommitToCommit(crudeCommit, configuration)
+		expect(commit.subject).toEqual([
+			word("Spread"),
+			space(6),
+			word("the", 7),
+			space(10),
+			word("love", 11),
+			space(15),
+			punctuation("❤", 16),
+			punctuation("!!", 18),
+		])
+	})
+})
 
 describe.each`
 	subject                                                                                              | expectedTokens
@@ -125,7 +182,7 @@ describe.each`
 		it("extracts hyperlink tokens", () => {
 			expect(props.expectedTokens).toContainToken("hyperlink")
 
-			const commit = mapCrudeCommitToCommit(crudeCommit, configuration)
+			const commit = tokeniseCommit(crudeCommit, configuration)
 			expect(commit.subject).toEqual(props.expectedTokens)
 		})
 	},
@@ -153,7 +210,7 @@ describe.each`
 	const crudeCommit = fakeCrudeCommit({ message: props.subject })
 
 	it("does not extract hyperlink tokens", () => {
-		const commit = mapCrudeCommitToCommit(crudeCommit, configuration)
+		const commit = tokeniseCommit(crudeCommit, configuration)
 		expect(commit.subject).not.toContainToken("hyperlink")
 	})
 })
@@ -175,7 +232,7 @@ describe.each`
 		it("extracts hyperlink tokens", () => {
 			expect(props.expectedBodyLines).toContainToken("hyperlink")
 
-			const commit = mapCrudeCommitToCommit(crudeCommit, configuration)
+			const commit = tokeniseCommit(crudeCommit, configuration)
 			expect(commit.bodyLines).toEqual(props.expectedBodyLines)
 		})
 	},
@@ -196,7 +253,7 @@ describe.each`
 		const crudeCommit = fakeCrudeCommit({ message: `${props.subject}\n${props.body}` })
 
 		it("does not extract hyperlink tokens", () => {
-			const commit = mapCrudeCommitToCommit(crudeCommit, configuration)
+			const commit = tokeniseCommit(crudeCommit, configuration)
 			expect(commit.bodyLines).not.toContainToken("hyperlink")
 		})
 	},
@@ -212,7 +269,7 @@ describe.each`
 		const crudeCommit = fakeCrudeCommit({ message: `${props.subject}\n${props.body}` })
 
 		it("does not extract hyperlink tokens", () => {
-			const commit = mapCrudeCommitToCommit(crudeCommit, configuration)
+			const commit = tokeniseCommit(crudeCommit, configuration)
 			expect(commit.bodyLines).not.toContainToken("hyperlink")
 		})
 	},
@@ -232,7 +289,7 @@ describe.each`
 		it("extracts the hyperlink token after the trailer key", () => {
 			expect(props.expectedBodyLines).toContainToken("hyperlink")
 
-			const commit = mapCrudeCommitToCommit(crudeCommit, configuration)
+			const commit = tokeniseCommit(crudeCommit, configuration)
 			expect(commit.bodyLines).toEqual(props.expectedBodyLines)
 		})
 	},
@@ -266,7 +323,7 @@ describe.each`
 		it("extracts semver tokens", () => {
 			expect(props.expectedTokens).toContainToken("semver")
 
-			const commit = mapCrudeCommitToCommit(crudeCommit, configuration)
+			const commit = tokeniseCommit(crudeCommit, configuration)
 			expect(commit.subject).toEqual(props.expectedTokens)
 		})
 	},
@@ -294,7 +351,7 @@ describe.each`
 		const crudeCommit = fakeCrudeCommit({ message: props.subject })
 
 		it("does not extract any semver tokens", () => {
-			const commit = mapCrudeCommitToCommit(crudeCommit, configuration)
+			const commit = tokeniseCommit(crudeCommit, configuration)
 			expect(commit.subject).not.toContainToken("semver")
 		})
 	},
@@ -312,7 +369,7 @@ describe.each`
 		const crudeCommit = fakeCrudeCommit({ message: props.subject })
 
 		it("extracts word tokens instead of semver tokens", () => {
-			const commit = mapCrudeCommitToCommit(crudeCommit, configuration)
+			const commit = tokeniseCommit(crudeCommit, configuration)
 			expect(commit.subject).toEqual(props.expectedTokens)
 		})
 	},
@@ -341,7 +398,7 @@ describe.each`
 		it("extracts code tokens", () => {
 			expect(props.expectedTokens).toContainToken("code")
 
-			const commit = mapCrudeCommitToCommit(crudeCommit, configuration)
+			const commit = tokeniseCommit(crudeCommit, configuration)
 			expect(commit.subject).toEqual(props.expectedTokens)
 		})
 	},
@@ -370,7 +427,7 @@ describe.each`
 		it("extracts the names as word tokens", () => {
 			expect(props.expectedTokens).toContainToken("word")
 
-			const commit = mapCrudeCommitToCommit(crudeCommit, configuration)
+			const commit = tokeniseCommit(crudeCommit, configuration)
 			expect(commit.subject).toEqual(props.expectedTokens)
 		})
 	},
@@ -390,7 +447,7 @@ describe.each`
 		it("extracts the names as word tokens", () => {
 			expect(props.expectedBodyLines).toContainToken("word")
 
-			const commit = mapCrudeCommitToCommit(crudeCommit, configuration)
+			const commit = tokeniseCommit(crudeCommit, configuration)
 			expect(commit.bodyLines).toEqual(props.expectedBodyLines)
 		})
 	},
@@ -413,7 +470,7 @@ describe.each`
 		const crudeCommit = fakeCrudeCommit({ message: props.subject })
 
 		it("extracts only the existing word, punctuation, whitespace, and code tokens", () => {
-			const commit = mapCrudeCommitToCommit(crudeCommit, configuration)
+			const commit = tokeniseCommit(crudeCommit, configuration)
 			expect(commit.subject).toEqual(props.expectedTokens)
 		})
 	},
@@ -437,7 +494,7 @@ describe.each`
 		it("extracts code tokens", () => {
 			expect(props.expectedTokens).toContainToken("code")
 
-			const commit = mapCrudeCommitToCommit(crudeCommit, configuration)
+			const commit = tokeniseCommit(crudeCommit, configuration)
 			expect(commit.subject).toEqual(props.expectedTokens)
 		})
 	},
@@ -456,7 +513,7 @@ describe.each`
 		const crudeCommit = fakeCrudeCommit({ message: props.subject })
 
 		it("does not extract any code tokens", () => {
-			const commit = mapCrudeCommitToCommit(crudeCommit, configuration)
+			const commit = tokeniseCommit(crudeCommit, configuration)
 			expect(commit.subject).not.toContainToken("code")
 		})
 	},
@@ -487,7 +544,7 @@ describe.each`
 		it("extracts revert tokens", () => {
 			expect(props.expectedTokens).toContainToken("revert")
 
-			const commit = mapCrudeCommitToCommit(crudeCommit, configuration)
+			const commit = tokeniseCommit(crudeCommit, configuration)
 			expect(commit.subject).toEqual(props.expectedTokens)
 		})
 	},
@@ -512,7 +569,7 @@ describe.each`
 		it("extracts revert tokens", () => {
 			expect(props.expectedTokens).toContainToken("revert")
 
-			const commit = mapCrudeCommitToCommit(crudeCommit, configuration)
+			const commit = tokeniseCommit(crudeCommit, configuration)
 			expect(commit.subject).toEqual(props.expectedTokens)
 		})
 	},
@@ -528,7 +585,7 @@ describe.each`
 		const crudeCommit = fakeCrudeCommit({ message: props.subject })
 
 		it("does not extract any revert tokens", () => {
-			const commit = mapCrudeCommitToCommit(crudeCommit, configuration)
+			const commit = tokeniseCommit(crudeCommit, configuration)
 			expect(commit.subject).not.toContainToken("revert")
 		})
 	},
@@ -553,7 +610,7 @@ describe.each`
 		const crudeCommit = fakeCrudeCommit({ message: props.subject })
 
 		it("does not extract any revert tokens", () => {
-			const commit = mapCrudeCommitToCommit(crudeCommit, configuration)
+			const commit = tokeniseCommit(crudeCommit, configuration)
 			expect(commit.subject).not.toContainToken("revert")
 		})
 	},
@@ -591,7 +648,7 @@ describe.each`
 		it("extracts a squash token", () => {
 			expect(props.expectedTokens).toContainToken("squash")
 
-			const commit = mapCrudeCommitToCommit(crudeCommit, configuration)
+			const commit = tokeniseCommit(crudeCommit, configuration)
 			expect(commit.subject).toEqual(props.expectedTokens)
 		})
 	},
@@ -610,7 +667,7 @@ describe.each`
 		const crudeCommit = fakeCrudeCommit({ message: props.subject })
 
 		it("does not extract any squash tokens", () => {
-			const commit = mapCrudeCommitToCommit(crudeCommit, configuration)
+			const commit = tokeniseCommit(crudeCommit, configuration)
 			expect(commit.subject).not.toContainToken("squash")
 		})
 	},
@@ -634,7 +691,7 @@ describe.each`
 	const crudeCommit = fakeCrudeCommit({ message: props.subject })
 
 	it("does not extract any squash tokens", () => {
-		const commit = mapCrudeCommitToCommit(crudeCommit, configuration)
+		const commit = tokeniseCommit(crudeCommit, configuration)
 		expect(commit.subject).not.toContainToken("squash")
 	})
 })
@@ -683,7 +740,7 @@ describe("when issue link tokenisation accepts GitHub-/GitLab-style prefixes and
 			it("extracts issuelink tokens", () => {
 				expect(props.expectedTokens).toContainToken("issuelink")
 
-				const commit = mapCrudeCommitToCommit(crudeCommit, githubIssueLinks)
+				const commit = tokeniseCommit(crudeCommit, githubIssueLinks)
 				expect(commit.subject).toEqual(props.expectedTokens)
 			})
 		},
@@ -713,7 +770,7 @@ describe("when issue link tokenisation accepts GitHub-/GitLab-style prefixes and
 			const crudeCommit = fakeCrudeCommit({ message: props.subject })
 
 			it("does not extract any issuelink tokens", () => {
-				const commit = mapCrudeCommitToCommit(crudeCommit, githubIssueLinks)
+				const commit = tokeniseCommit(crudeCommit, githubIssueLinks)
 				expect(commit.subject).not.toContainToken("issuelink")
 			})
 		},
@@ -750,7 +807,7 @@ describe("when issue link tokenisation accepts Jira-style prefixes and custom wi
 			it("extracts issuelink tokens", () => {
 				expect(props.expectedTokens).toContainToken("issuelink")
 
-				const commit = mapCrudeCommitToCommit(crudeCommit, jiraIssueLinks)
+				const commit = tokeniseCommit(crudeCommit, jiraIssueLinks)
 				expect(commit.subject).toEqual(props.expectedTokens)
 			})
 		},
@@ -774,7 +831,7 @@ describe("when issue link tokenisation accepts Jira-style prefixes and custom wi
 			const crudeCommit = fakeCrudeCommit({ message: props.subject })
 
 			it("does not extract any issuelink tokens", () => {
-				const commit = mapCrudeCommitToCommit(crudeCommit, jiraIssueLinks)
+				const commit = tokeniseCommit(crudeCommit, jiraIssueLinks)
 				expect(commit.subject).not.toContainToken("issuelink")
 			})
 		},
@@ -798,7 +855,7 @@ describe("when issue link tokenisation accepts Jira-style prefixes and no wildca
 			it("extracts only the configured issuelink tokens", () => {
 				expect(props.expectedTokens).toContainToken("issuelink")
 
-				const commit = mapCrudeCommitToCommit(crudeCommit, noWildcardIssueLinks)
+				const commit = tokeniseCommit(crudeCommit, noWildcardIssueLinks)
 				expect(commit.subject).toEqual(props.expectedTokens)
 			})
 		},
@@ -822,7 +879,7 @@ describe("when issue link tokenisation accepts wildcards only", () => {
 			it("extracts only the configured issuelink tokens", () => {
 				expect(props.expectedTokens).toContainToken("issuelink")
 
-				const commit = mapCrudeCommitToCommit(crudeCommit, wildcardOnlyIssueLinks)
+				const commit = tokeniseCommit(crudeCommit, wildcardOnlyIssueLinks)
 				expect(commit.subject).toEqual(props.expectedTokens)
 			})
 		},
@@ -849,7 +906,7 @@ describe("when issue link tokenisation is disabled", () => {
 		const crudeCommit = fakeCrudeCommit({ message: props.subject })
 
 		it("does not extract any issuelink tokens", () => {
-			const commit = mapCrudeCommitToCommit(crudeCommit, noIssueLinks)
+			const commit = tokeniseCommit(crudeCommit, noIssueLinks)
 			expect(commit.subject).not.toContainToken("issuelink")
 		})
 	})
@@ -869,7 +926,7 @@ describe.each`
 		it("extracts code tokens in the message body", () => {
 			expect(props.expectedBodyLines).toContainToken("code")
 
-			const commit = mapCrudeCommitToCommit(crudeCommit, configuration)
+			const commit = tokeniseCommit(crudeCommit, configuration)
 			expect(commit.bodyLines).toEqual(props.expectedBodyLines)
 		})
 	},
@@ -888,7 +945,7 @@ describe.each`
 		it("keeps them as word and punctuation tokens", () => {
 			expect(props.expectedBodyLines).not.toContainToken("revert", "semver", "squash")
 
-			const commit = mapCrudeCommitToCommit(crudeCommit, configuration)
+			const commit = tokeniseCommit(crudeCommit, configuration)
 			expect(commit.bodyLines).toEqual(props.expectedBodyLines)
 		})
 	},
@@ -912,14 +969,14 @@ describe.each`
 		const crudeCommit = fakeCrudeCommit({ message: `${props.subject}\n${props.body}` })
 
 		it("does not extract any codeblock tokens in the subject", () => {
-			const commit = mapCrudeCommitToCommit(crudeCommit, configuration)
+			const commit = tokeniseCommit(crudeCommit, configuration)
 			expect(commit.subject).not.toContainToken("codeblock")
 		})
 
 		it("extracts codeblock tokens in the message body", () => {
 			expect(props.expectedBodyLines).toContainToken("codeblock")
 
-			const commit = mapCrudeCommitToCommit(crudeCommit, configuration)
+			const commit = tokeniseCommit(crudeCommit, configuration)
 			expect(commit.bodyLines).toEqual(props.expectedBodyLines)
 		})
 	},
@@ -937,14 +994,14 @@ describe.each`
 		const crudeCommit = fakeCrudeCommit({ message: `${props.subject}\n${props.body}` })
 
 		it("does not extract any codeblock tokens in the subject", () => {
-			const commit = mapCrudeCommitToCommit(crudeCommit, configuration)
+			const commit = tokeniseCommit(crudeCommit, configuration)
 			expect(commit.subject).not.toContainToken("codeblock")
 		})
 
 		it("extracts codeblock tokens in the message body", () => {
 			expect(props.expectedBodyLines).toContainToken("codeblock")
 
-			const commit = mapCrudeCommitToCommit(crudeCommit, configuration)
+			const commit = tokeniseCommit(crudeCommit, configuration)
 			expect(commit.bodyLines).toEqual(props.expectedBodyLines)
 		})
 	},
@@ -963,12 +1020,12 @@ describe.each`
 		const crudeCommit = fakeCrudeCommit({ message: `${props.subject}\n${props.body}` })
 
 		it("does not extract any codeblock tokens in the subject", () => {
-			const commit = mapCrudeCommitToCommit(crudeCommit, configuration)
+			const commit = tokeniseCommit(crudeCommit, configuration)
 			expect(commit.subject).not.toContainToken("codeblock")
 		})
 
 		it("does not extract any codeblock tokens in the message body", () => {
-			const commit = mapCrudeCommitToCommit(crudeCommit, configuration)
+			const commit = tokeniseCommit(crudeCommit, configuration)
 			expect(commit.bodyLines).not.toContainToken("codeblock")
 		})
 	},
@@ -1003,14 +1060,14 @@ describe.each`
 		const crudeCommit = fakeCrudeCommit({ message: `${props.subject}\n${props.body}` })
 
 		it("does not extract any trailerkey tokens in the subject", () => {
-			const commit = mapCrudeCommitToCommit(crudeCommit, configuration)
+			const commit = tokeniseCommit(crudeCommit, configuration)
 			expect(commit.subject).not.toContainToken("trailerkey")
 		})
 
 		it("extracts trailerkey tokens in the message body", () => {
 			expect(props.expectedBodyLines).toContainToken("trailerkey")
 
-			const commit = mapCrudeCommitToCommit(crudeCommit, configuration)
+			const commit = tokeniseCommit(crudeCommit, configuration)
 			expect(commit.bodyLines).toEqual(props.expectedBodyLines)
 		})
 	},
@@ -1029,12 +1086,12 @@ describe.each`
 		const crudeCommit = fakeCrudeCommit({ message: `${props.subject}\n${props.body}` })
 
 		it("does not extract any trailerkey tokens in the subject", () => {
-			const commit = mapCrudeCommitToCommit(crudeCommit, configuration)
+			const commit = tokeniseCommit(crudeCommit, configuration)
 			expect(commit.subject).not.toContainToken("trailerkey")
 		})
 
 		it("does not extract any trailerkey tokens in the message body", () => {
-			const commit = mapCrudeCommitToCommit(crudeCommit, configuration)
+			const commit = tokeniseCommit(crudeCommit, configuration)
 			expect(commit.bodyLines).not.toContainToken("trailerkey")
 		})
 	},
@@ -1056,12 +1113,12 @@ describe.each`
 		const crudeCommit = fakeCrudeCommit({ message: `${props.subject}\n${props.body}` })
 
 		it("does not extract any trailerkey tokens in the subject", () => {
-			const commit = mapCrudeCommitToCommit(crudeCommit, configuration)
+			const commit = tokeniseCommit(crudeCommit, configuration)
 			expect(commit.subject).not.toContainToken("trailerkey")
 		})
 
 		it("does not extract any trailerkey tokens in the message body", () => {
-			const commit = mapCrudeCommitToCommit(crudeCommit, configuration)
+			const commit = tokeniseCommit(crudeCommit, configuration)
 			expect(commit.bodyLines).not.toContainToken("trailerkey")
 		})
 	},
@@ -1079,12 +1136,12 @@ describe.each`
 	const crudeCommit = fakeCrudeCommit({ message: props.subject })
 
 	it("does not extract any trailerkey tokens in the subject", () => {
-		const commit = mapCrudeCommitToCommit(crudeCommit, configuration)
+		const commit = tokeniseCommit(crudeCommit, configuration)
 		expect(commit.subject).not.toContainToken("trailerkey")
 	})
 
 	it("has no body lines", () => {
-		const commit = mapCrudeCommitToCommit(crudeCommit, configuration)
+		const commit = tokeniseCommit(crudeCommit, configuration)
 		expect(commit.bodyLines).toEqual([])
 	})
 })
@@ -1112,7 +1169,7 @@ describe.each`
 
 		it("extracts the leading prefix and preserves all token ranges", () => {
 			expect(props.expectedTokens).toContainToken("conventional")
-			const commit = mapCrudeCommitToCommit(crudeCommit, configuration)
+			const commit = tokeniseCommit(crudeCommit, configuration)
 			expect(commit.subject).toEqual(props.expectedTokens)
 		})
 	},
@@ -1132,7 +1189,7 @@ describe.each`
 
 		it("extracts the prefix without its following characters", () => {
 			expect(props.expectedTokens).toContainToken("conventional")
-			const commit = mapCrudeCommitToCommit(crudeCommit, configuration)
+			const commit = tokeniseCommit(crudeCommit, configuration)
 			expect(commit.subject).toEqual(props.expectedTokens)
 		})
 	},
@@ -1167,10 +1224,7 @@ describe.each`
 	"when the subject of $subject does not have a conventional prefix",
 	(props: { subject: string }) => {
 		it("does not extract any prefixes", () => {
-			const commit = mapCrudeCommitToCommit(
-				fakeCrudeCommit({ message: props.subject }),
-				configuration,
-			)
+			const commit = tokeniseCommit(fakeCrudeCommit({ message: props.subject }), configuration)
 			expect(commit.subject).not.toContainToken("conventional")
 		})
 	},
@@ -1188,8 +1242,8 @@ describe.each`
 		const crudeCommit = fakeCrudeCommit({
 			message: `Prepare the launch checklist\n\n${props.body}`,
 		})
-		const enabled = mapCrudeCommitToCommit(crudeCommit, configuration)
-		const disabled = mapCrudeCommitToCommit(
+		const enabled = tokeniseCommit(crudeCommit, configuration)
+		const disabled = tokeniseCommit(
 			crudeCommit,
 			fakeTokenConfiguration({ conventionalCommits: { types: [] } }),
 		)
@@ -1211,7 +1265,7 @@ describe("when conventional tokenisation accepts custom types", () => {
 		"and the subject of $subject starts with a configured type",
 		(props: { subject: string; expectedTokens: Tokens }) => {
 			it("extracts the configured conventional prefix", () => {
-				const commit = mapCrudeCommitToCommit(
+				const commit = tokeniseCommit(
 					fakeCrudeCommit({ message: props.subject }),
 					customConventionalTypes,
 				)
@@ -1228,7 +1282,7 @@ describe("when conventional tokenisation accepts custom types", () => {
 		"and the subject of $subject does not start with a configured type",
 		(props: { subject: string; expectedTokens: Tokens }) => {
 			it("does not extract a conventional prefix", () => {
-				const commit = mapCrudeCommitToCommit(
+				const commit = tokeniseCommit(
 					fakeCrudeCommit({ message: props.subject }),
 					customConventionalTypes,
 				)
@@ -1244,7 +1298,7 @@ describe("when conventional tokenisation is disabled", () => {
 	})
 
 	it("does not extract any conventional prefix", () => {
-		const commit = mapCrudeCommitToCommit(
+		const commit = tokeniseCommit(
 			fakeCrudeCommit({ message: "style: Prefer tabs" }),
 			noConventionalTypes,
 		)
@@ -1265,7 +1319,7 @@ describe("when an empty conventional type is configured", () => {
 	})
 
 	it("does not match an empty prefix", () => {
-		const commit = mapCrudeCommitToCommit(
+		const commit = tokeniseCommit(
 			fakeCrudeCommit({ message: ": Count bytes" }),
 			emptyConventionalType,
 		)
@@ -1278,3 +1332,18 @@ describe("when an empty conventional type is configured", () => {
 		])
 	})
 })
+
+/**
+ * Maps the crude commit to a commit and verifies that all tokens on every line have contiguous ranges that match their values.
+ */
+function tokeniseCommit(crudeCommit: CrudeCommit, tokenConfiguration: TokenConfiguration): Commit {
+	const commit = mapCrudeCommitToCommit(crudeCommit, tokenConfiguration)
+
+	expect(commit.subject).toHaveContiguousTokenRanges()
+
+	for (const bodyLine of commit.bodyLines) {
+		expect(bodyLine).toHaveContiguousTokenRanges()
+	}
+
+	return commit
+}
