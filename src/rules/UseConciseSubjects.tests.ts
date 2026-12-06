@@ -100,6 +100,8 @@ describe.each`
 	${"Resolve memory issues to make the code work better than it did last year"} | ${[20, 72]}     | ${[50, 72]}
 	${"Increase the request timeout of the slow endpoint to 3000000 ms"}          | ${[20, 63]}     | ${[50, 63]}
 	${"Hide avatars of defaced accounts from the public leaderboard page"}        | ${[20, 65]}     | ${[50, 65]}
+	${"Celebrate the release of the new robot butler 🎉🎉🎉"}                     | ${[20, 52]}     | ${[50, 52]}
+	${"Celebrate the release of the new robot butlers 🎉🎉🎉"}                    | ${[20, 53]}     | ${[49, 53]}
 `(
 	"when the subject of $subject exceeds 50 characters, but not 72 characters",
 	(props: {

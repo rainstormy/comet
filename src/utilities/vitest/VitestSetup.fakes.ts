@@ -9,7 +9,10 @@ import { mockCommands } from "#utilities/commands/RunCommand.fakes.ts"
 import { mockFiles } from "#utilities/files/Files.fakes.ts"
 import { mockFetch } from "#utilities/http/Fetch.fakes.ts"
 import { mockLogger } from "#utilities/logging/Logger.fakes.ts"
-import { toContainToken } from "#utilities/vitest/VitestCustomMatchers.fakes.ts"
+import {
+	toContainToken,
+	toHaveContiguousTokenRanges,
+} from "#utilities/vitest/VitestCustomMatchers.fakes.ts"
 
 mockCommands()
 mockFetch()
@@ -18,4 +21,4 @@ mockGitBranchCrudeCommits()
 mockGithubPullRequestCrudeCommits()
 mockLogger()
 
-expect.extend({ toContainToken })
+expect.extend({ toContainToken, toHaveContiguousTokenRanges })

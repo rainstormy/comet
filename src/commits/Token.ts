@@ -103,20 +103,34 @@ export function tokenRangeEnd(tokens: Tokens): number {
 
 export function tokenOverflowRange(tokens: Tokens, maxLength: number): CharacterRange | null {
 	let length = 0
-	let overflowStart = 0
+	let overflowStart: number | null = null
 	let overflowEnd = 0
 
 	for (const token of tokens) {
 		length += token.value.length
 
 		if (length > maxLength) {
-			if (overflowStart === 0) {
+			if (overflowStart === null) {
 				const offset = maxLength - length + token.value.length
-				overflowStart = token.range[0] + offset
+				overflowStart = token.range[0] + codePointBoundary(token.value, offset)
 			}
 			overflowEnd = token.range[1]
 		}
 	}
 
-	return overflowEnd !== overflowStart ? [overflowStart, overflowEnd] : null
+	return overflowStart !== null && overflowEnd !== overflowStart
+		? [overflowStart, overflowEnd]
+		: null
+}
+
+/**
+ * Moves the offset back by one UTF-16 code unit if it points to the middle of a surrogate pair, i.e. an astral character such as an emoji.
+ */
+function codePointBoundary(value: string, offset: number): number {
+	const firstAstralCodePoint = 0x10000 // U+10000 is the first astral code point.
+
+	const precedingCodePoint = value.codePointAt(offset - 1) ?? 0
+	const isMiddleOfSurrogatePair = precedingCodePoint >= firstAstralCodePoint
+
+	return isMiddleOfSurrogatePair ? offset - 1 : offset
 }

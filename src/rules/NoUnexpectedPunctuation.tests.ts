@@ -52,6 +52,8 @@ describe.each`
 	${'Rename the label"'}                               | ${[16, 17]}
 	${"we rule`"}                                        | ${[7, 8]}
 	${"fixup! Reheat the leftovers!"}                    | ${[27, 28]}
+	${"Add 🎉🎉"}                                        | ${[4, 8]}
+	${"Ship the robot butler 🤖!"}                       | ${[22, 25]}
 `(
 	"when the subject of $subject contains unexpected trailing punctuation",
 	(props: { subject: string; expectedRange: CharacterRange }) => {
