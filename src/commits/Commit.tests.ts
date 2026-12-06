@@ -156,3 +156,28 @@ describe("when the commit has no signatures", () => {
 		expect(commit.hasSignature).toBe(false)
 	})
 })
+
+describe.each`
+	message                                                           | expectedRawSubject                    | expectedRawBodyLines
+	${""}                                                             | ${""}                                 | ${[]}
+	${"Release the robot butler"}                                     | ${"Release the robot butler"}         | ${[]}
+	${"Release the robot butler\n"}                                   | ${"Release the robot butler"}         | ${[""]}
+	${"Teach the sloth to sprint\n\nIt takes  a while.\n  Patience!"} | ${"Teach the sloth to sprint"}        | ${["", "It takes  a while.", "  Patience!"]}
+	${"Add \u2764\uFE0F to the footer"}                               | ${"Add \u2764\uFE0F to the footer"}   | ${[]}
+	${"Welcome \u{1F469}\u200D\u{1F4BB}\n\nServe cafe\u0301 au lait"} | ${"Welcome \u{1F469}\u200D\u{1F4BB}"} | ${["", "Serve cafe\u0301 au lait"]}
+`(
+	"when the commit message is $message",
+	(props: { message: string; expectedRawSubject: string; expectedRawBodyLines: Array<string> }) => {
+		const crudeCommit = fakeCrudeCommit({ message: props.message })
+
+		it("preserves the raw subject as committed", () => {
+			const commit = mapCrudeCommitToCommit(crudeCommit, configuration)
+			expect(commit.rawSubject).toBe(props.expectedRawSubject)
+		})
+
+		it("preserves the raw body lines as committed", () => {
+			const commit = mapCrudeCommitToCommit(crudeCommit, configuration)
+			expect(commit.rawBodyLines).toEqual(props.expectedRawBodyLines)
+		})
+	},
+)

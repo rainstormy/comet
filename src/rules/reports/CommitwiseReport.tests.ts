@@ -438,6 +438,41 @@ Found 1 concern in 1 commit.`.trim(),
 	})
 })
 
+describe("when 'noExcessiveWhitespace' has a concern about characters 7-9 of the subject with an emoji variation selector", () => {
+	const configuration = fakeConfiguration()
+	const fakeCommit = fakeCommitFactory(configuration.tokens)
+
+	const commit = fakeCommit({
+		sha: "c3d90a5e18f74b26a0e5d7193b4c8f62e1a07d95",
+		message: "Love \u2764\uFE0F  hearts",
+	})
+	const concern = subjectConcern("noExcessiveWhitespace", commit.sha, { range: [7, 9] })
+
+	it("prints the subject exactly as committed", () => {
+		const actualOutput = commitwiseReport([concern], [commit], configuration)
+		expect(actualOutput).toContain("Love \u2764\uFE0F  hearts")
+	})
+})
+
+describe("when 'noExcessiveWhitespace' has a concern about characters 11-13 of a body line with combining characters", () => {
+	const configuration = fakeConfiguration()
+	const fakeCommit = fakeCommitFactory(configuration.tokens)
+
+	const commit = fakeCommit({
+		sha: "e8a41b7d02c95f36d1a8e4b70c2f93a5d6e1b840",
+		message: "Serve the espresso\n\nOrder cafe\u0301  au lait and \u{1F469}\u200D\u{1F4BB}  tea.",
+	})
+	const concern = bodyLineConcern("noExcessiveWhitespace", commit.sha, {
+		lineNumber: 1,
+		range: [11, 13],
+	})
+
+	it("prints the body line exactly as committed", () => {
+		const actualOutput = commitwiseReport([concern], [commit], configuration)
+		expect(actualOutput).toContain("Order cafe\u0301  au lait and \u{1F469}\u200D\u{1F4BB}  tea.")
+	})
+})
+
 describe("when 'noExcessiveWhitespace' has a concern about characters 9-12 of a body line", () => {
 	const configuration = fakeConfiguration()
 	const fakeCommit = fakeCommitFactory(configuration.tokens)
