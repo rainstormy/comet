@@ -154,7 +154,7 @@ export function* noUnexpectedPunctuation(
 				const concernRange: CharacterRange =
 					emojiShortcodeMatch === null
 						? lastToken.range
-						: [emojiShortcodeMatch.index, emojiShortcodeMatch.index + emojiShortcodeMatch[0].length]
+						: [lastToken.range[1] - emojiShortcodeMatch[0].length, lastToken.range[1]]
 
 				yield subjectConcern(rule, commit.sha, { range: concernRange })
 			}

@@ -42,6 +42,8 @@ describe.each`
 	${"Update the README!!  "}                           | ${[17, 19]}
 	${"Hide a cheerful easter egg :joy:"}                | ${[27, 32]}
 	${"Leave a note :slightly_smiling_face:"}            | ${[13, 36]}
+	${"Add ❤️ :tada:"}                                   | ${[7, 13]}
+	${"Welcome 👩‍💻 :wave:"}                               | ${[14, 20]}
 	${"Signal success :-)"}                              | ${[15, 18]}
 	${"Signal approval =)"}                              | ${[16, 18]}
 	${"Celebrate the tiny victory ^_^"}                  | ${[27, 30]}
