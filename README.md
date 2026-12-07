@@ -80,12 +80,16 @@ Further reading:
 
 ## Command-line interface (CLI)
 
+> Requires [Git](https://git-scm.com) 2.24.0 or newer.
+
 The Comet CLI checks the commits on the current branch that have not been delivered to the default branch, i.e. the range `origin/HEAD..HEAD` for a remote named `origin`.
 If no remote exists, it checks the local range `main..HEAD` or `master..HEAD`.
 
 It does not modify any commits.
 
 ### Usage with Node.js
+
+> Requires [Node.js](https://nodejs.org) 24.0.0 or newer.
 
 Install [`@rainstormy/comet`](https://www.npmjs.com/package/@rainstormy/comet) with a package manager of your choice, for example:
 
@@ -128,7 +132,9 @@ You can also run this task in a `pre-push` Git hook to block pushes that contain
 
 ### Usage with Deno
 
-Install and run Comet directly with [Deno](https://deno.com):
+> Requires [Deno](https://deno.com) 2.3.2 or newer.
+
+Install and run Comet directly with `deno run`:
 
 ```shell
 deno run \
