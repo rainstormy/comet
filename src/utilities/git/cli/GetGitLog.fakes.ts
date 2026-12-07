@@ -27,7 +27,7 @@ function mockGitLogCommands(defaultBranch: string | null, result: CommandResult)
 	}
 
 	mockCommand(
-		`git --no-pager log --format=raw --no-color ${defaultBranch ?? "origin/main"}..HEAD`,
+		`git --no-pager log --format=raw --no-color --end-of-options ${defaultBranch ?? "origin/main"}..HEAD`,
 		result,
 	)
 }

@@ -27,7 +27,18 @@ const TOKENS_DTO = v.strictObject({
 })
 
 const GIT_DTO = v.strictObject({
-	defaultBranch: v.exactOptional(v.string()),
+	defaultBranch: v.exactOptional(
+		v.pipe(
+			v.string(),
+			v.regex(
+				// Git interprets a value that starts with a dash as an option instead of a ref.
+				// Unlike `v.check()`, a regular expression in `v.regex()` can be converted to JSON Schema.
+				// oxlint-disable-next-line eslint/require-unicode-regexp -- JSON Schema does not support regex flags.
+				/^(?!-)[\s\S]*\S/,
+				"a non-blank Git ref that does not start with '-'",
+			),
+		),
+	),
 })
 
 // Allow JSON configuration files to provide an `error` or `off` string literal directly, omitting the object of `level` and `options`.

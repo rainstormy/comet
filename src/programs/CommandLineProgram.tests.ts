@@ -341,7 +341,7 @@ describe.each`
 		it("prints the error message raised by the local Git client", () => {
 			expect(printMessage).not.toHaveBeenCalled()
 			expect(printCommandLineError).toHaveBeenCalledExactlyOnceWith(
-				`Command 'git --no-pager log --format=raw --no-color ${cliProps.defaultBranch}..HEAD' failed with exit code 128`,
+				`Command 'git --no-pager log --format=raw --no-color --end-of-options ${cliProps.defaultBranch}..HEAD' failed with exit code 128`,
 			)
 		})
 	},
@@ -369,7 +369,7 @@ describe.each`
 		it("prints the error message raised by the local Git client", () => {
 			expect(printMessage).not.toHaveBeenCalled()
 			expect(printCommandLineError).toHaveBeenCalledExactlyOnceWith(
-				`Command 'git --no-pager log --format=raw --no-color ${configProps.defaultBranch}..HEAD' failed with exit code 128`,
+				`Command 'git --no-pager log --format=raw --no-color --end-of-options ${configProps.defaultBranch}..HEAD' failed with exit code 128`,
 			)
 		})
 	},
@@ -398,7 +398,7 @@ describe.each`
 		it("prints the error message raised by the local Git client", () => {
 			expect(printMessage).not.toHaveBeenCalled()
 			expect(printCommandLineError).toHaveBeenCalledExactlyOnceWith(
-				`Command 'git --no-pager log --format=raw --no-color ${configProps.defaultBranch}..HEAD' failed with exit code 128`,
+				`Command 'git --no-pager log --format=raw --no-color --end-of-options ${configProps.defaultBranch}..HEAD' failed with exit code 128`,
 			)
 		})
 	},
@@ -457,7 +457,9 @@ describe("when the 'git log' command raises an error", () => {
 	beforeEach(async () => {
 		mockCommand("git remote", { output: "origin" })
 		mockCommand("git rev-parse --abbrev-ref origin/HEAD", { output: "origin/main" })
-		mockCommand("git --no-pager log --format=raw --no-color origin/main..HEAD", { exitCode: 31 })
+		mockCommand("git --no-pager log --format=raw --no-color --end-of-options origin/main..HEAD", {
+			exitCode: 31,
+		})
 		exitCode = await commandLineProgram([])
 	})
 
@@ -468,7 +470,7 @@ describe("when the 'git log' command raises an error", () => {
 	it("prints the error message raised by the local Git client", () => {
 		expect(printMessage).not.toHaveBeenCalled()
 		expect(printCommandLineError).toHaveBeenCalledExactlyOnceWith(
-			"Command 'git --no-pager log --format=raw --no-color origin/main..HEAD' failed with exit code 31",
+			"Command 'git --no-pager log --format=raw --no-color --end-of-options origin/main..HEAD' failed with exit code 31",
 		)
 	})
 })
@@ -775,10 +777,12 @@ Found 7 concerns in 4 commits.`.trim(),
 })
 
 describe.each`
-	configuration                  | expectedError
-	${[{ rules: {}, tokens: {} }]} | ${`Failed to parse 'comet.json' as a Comet configuration: The configuration must be a JSON object, but it is an array: [ { "rules": {}, "tokens": {} …`}
-	${{ rules: 31 }}               | ${"Failed to parse 'comet.json' as a Comet configuration: 'rules' must be an object, but it is a number: 31"}
-	${{ extends: 1000 }}           | ${"Failed to parse 'comet.json' as a Comet configuration: 'extends' must be a string, but it is a number: 1000"}
+	configuration                               | expectedError
+	${[{ rules: {}, tokens: {} }]}              | ${`Failed to parse 'comet.json' as a Comet configuration: The configuration must be a JSON object, but it is an array: [ { "rules": {}, "tokens": {} …`}
+	${{ rules: 31 }}                            | ${"Failed to parse 'comet.json' as a Comet configuration: 'rules' must be an object, but it is a number: 31"}
+	${{ extends: 1000 }}                        | ${"Failed to parse 'comet.json' as a Comet configuration: 'extends' must be a string, but it is a number: 1000"}
+	${{ git: { defaultBranch: "--output=x" } }} | ${"Failed to parse 'comet.json' as a Comet configuration: 'defaultBranch' of 'git' must be a non-blank Git ref that does not start with '-', but it is a string: --output=x"}
+	${{ git: { defaultBranch: "  " } }}         | ${"Failed to parse 'comet.json' as a Comet configuration: 'defaultBranch' of 'git' must be a non-blank Git ref that does not start with '-', but it is a string:   "}
 `(
 	"when the default 'comet.json' configuration file is invalid due to $configuration",
 	(props: { configuration: JsonValue; expectedError: string }) => {

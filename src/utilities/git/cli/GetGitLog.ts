@@ -6,7 +6,16 @@ export async function getGitLog(fromRef: string, toRef: string): Promise<Array<G
 	const range = `${fromRef}..${toRef}`
 
 	// `--no-pager` prints all output at once instead of using pagination.
-	const output = await runCommand("git", "--no-pager", "log", "--format=raw", "--no-color", range)
+	// `--end-of-options` ensures that Git never interprets the range as an option, even if it starts with a dash.
+	const output = await runCommand(
+		"git",
+		"--no-pager",
+		"log",
+		"--format=raw",
+		"--no-color",
+		"--end-of-options",
+		range,
+	)
 
 	if (output === "") {
 		return []

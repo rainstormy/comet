@@ -723,7 +723,7 @@ describe("when a Git error occurs", () => {
 
 	it("throws an error", async () => {
 		await expect(getGitBranchCrudeCommits()).rejects.toThrow(
-			"Command 'git --no-pager log --format=raw --no-color origin/main..HEAD' failed with exit code 128",
+			"Command 'git --no-pager log --format=raw --no-color --end-of-options origin/main..HEAD' failed with exit code 128",
 		)
 	})
 })
@@ -743,7 +743,7 @@ describe.each`
 
 		it("throws an error", async () => {
 			await expect(getGitBranchCrudeCommits(defaultBranch)).rejects.toThrow(
-				`Command 'git --no-pager log --format=raw --no-color ${defaultBranch}..HEAD' failed with exit code 128`,
+				`Command 'git --no-pager log --format=raw --no-color --end-of-options ${defaultBranch}..HEAD' failed with exit code 128`,
 			)
 		})
 	},
