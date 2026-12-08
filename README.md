@@ -253,10 +253,12 @@ Example (range of `origin/next..HEAD`):
 
 Declare which [Conventional Commits](https://www.conventionalcommits.org) types to recognise at the start of subjects.
 
-- `types` (array of case-insensitive strings): Literal type names. Default value: `[]`.
+- `types` (array of case-sensitive strings): Literal type names. Default value: `[]`.
 
 Prefixes consist of a type, an optional non-empty scope in parentheses, an optional `!`, and a colon followed by a space, e.g. `feat:`, `chore(deps):`, and `fix(api)!:`.
 Scopes cannot contain whitespace or parentheses.
+
+Note that the type is case-sensitive. For example, `feat:` and `Feat:` are two different types.
 
 Example:
 
