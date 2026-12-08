@@ -1,5 +1,5 @@
 import type { Commits } from "#commits/Commit.ts"
-import { isNotToken, isToken, tokenOverflowRange } from "#commits/Token.ts"
+import { type Tokens, isNotToken, isToken, tokenOverflowRange } from "#commits/Token.ts"
 import type { RuleKey, RulesetConfiguration } from "#configurations/RulesetConfiguration.ts"
 import { bodyLineConcern } from "#rules/concerns/BodyLineConcern.ts"
 import type { Concern } from "#rules/concerns/Concern.ts"
@@ -56,6 +56,7 @@ import type { Concern } from "#rules/concerns/Concern.ts"
  * - Inline code phrases (enclosed in backticks).
  * - Issue links, e.g. `#7` and `NEOWISE-2020`.
  * - Trailers, e.g. `Co-authored-by:`.
+ * - Trailing whitespace such as two spaces for a Markdown line break.
  *
  * ## Options
  *
@@ -161,7 +162,7 @@ export function* useLineWrapping(
 			}
 
 			const overflowRange = tokenOverflowRange(
-				bodyLine.filter(isNotToken("code", "hyperlink", "issuelink")),
+				withoutTrailingWhitespace(bodyLine).filter(isNotToken("code", "hyperlink", "issuelink")),
 				maxLength,
 			)
 
@@ -170,4 +171,8 @@ export function* useLineWrapping(
 			}
 		}
 	}
+}
+
+function withoutTrailingWhitespace(bodyLine: Tokens): Tokens {
+	return bodyLine.at(-1)?.type === "whitespace" ? bodyLine.slice(0, -1) : bodyLine
 }

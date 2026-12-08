@@ -258,6 +258,70 @@ describe.each`
 )
 
 describe.each`
+	message
+	${"Water the office plants\n\nPlease keep the office plants away from the spectral keyboards at night  "}
+	${"Fix the lighthouse schedule\n\nRemind the lighthouse keeper to water the ferns before the evening tide.  \nThe tide waits for no one."}
+	${"Overrule the gnome committee\n\nThe gnome committee has rejected every proposal involving rubber ducks! \t "}
+	${"Reschedule the ferry\n\nRemind the lighthouse keeper to water the ferns before the evening tides          "}
+	${"Tidy the fern notes\n\n- Remind the lighthouse keeper to water the ferns before the tide.  \n- The gnome committee has rejected every proposal involving ducks.  "}
+`(
+	"when the commit message of $message contains body lines that fit within 72 characters followed by trailing whitespace",
+	(props: { message: string }) => {
+		const commit = fakeCommit({ message: props.message })
+
+		describe("and the rule is enabled with a maximum length of 72 characters", () => {
+			const actualConcerns = mapCommitsToConcerns([commit], enabled72)
+
+			it("does not raise any concerns", () => {
+				expect(actualConcerns).toEqual<Concerns>([])
+			})
+		})
+
+		describe("and the rule is disabled", () => {
+			const actualConcerns = mapCommitsToConcerns([commit], disabled)
+
+			it("does not raise any concerns", () => {
+				expect(actualConcerns).toEqual<Concerns>([])
+			})
+		})
+	},
+)
+
+describe.each`
+	message                                                                                                                        | expectedRanges72
+	${"Water the office plants\n\nPlease keep the office plants away from the spectral keyboards at night!!  "}                    | ${[{ lineNumber: 1, range: [72, 73] }]}
+	${"Water the office plants\n\nPlease keep the office plants away from the spectral keyboards at night!!"}                      | ${[{ lineNumber: 1, range: [72, 73] }]}
+	${"Fix the lighthouse schedule\n\n  Remind the lighthouse keeper to water the ferns before the evening tide"}                  | ${[{ lineNumber: 1, range: [72, 73] }]}
+	${"Overrule the gnome committee\n\n  The gnome committee has rejected every proposal involving rubber ducks..  \nShort note."} | ${[{ lineNumber: 1, range: [72, 74] }]}
+`(
+	"when the commit message of $message contains body lines that exceed 72 characters excluding trailing whitespace",
+	(props: {
+		message: string
+		expectedRanges72: Array<{ lineNumber: number; range: CharacterRange }>
+	}) => {
+		const commit = fakeCommit({ message: props.message })
+
+		describe("and the rule is enabled with a maximum length of 72 characters", () => {
+			const actualConcerns = mapCommitsToConcerns([commit], enabled72)
+
+			it("raises concerns about the characters that exceed the limit, excluding the trailing whitespace", () => {
+				expect(actualConcerns).toEqual<Concerns>(
+					bodyLineConcerns(rule, commit.sha, props.expectedRanges72),
+				)
+			})
+		})
+
+		describe("and the rule is disabled", () => {
+			const actualConcerns = mapCommitsToConcerns([commit], disabled)
+
+			it("does not raise any concerns", () => {
+				expect(actualConcerns).toEqual<Concerns>([])
+			})
+		})
+	},
+)
+
+describe.each`
 	parents                                                | message
 	${[fakeCommitSha(), fakeCommitSha()]}                  | ${"Merge the branches\n\nIt was just a matter of time before it would cause customers to complain."}
 	${[fakeCommitSha(), fakeCommitSha(), fakeCommitSha()]} | ${"Keep the branches tidy\n\nThe deploy bot left a very long note about sandwiches and spectral keyboards."}
