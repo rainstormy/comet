@@ -1,4 +1,5 @@
 import * as v from "valibot"
+import { assertError } from "#utilities/Assertions.ts"
 import type { GithubUrlString } from "#utilities/github/api/GithubUrlString.ts"
 import { githubEnv } from "#utilities/github/env/GithubEnv.ts"
 
@@ -22,13 +23,7 @@ export async function fetchGithubResourceDto<Schema extends v.GenericSchema>(
 
 	while (nextResourceUrl !== null) {
 		// oxlint-disable-next-line eslint/no-await-in-loop -- The paginated API makes each loop iteration depend on the result of the previous iteration.
-		const response: Response = await fetch(nextResourceUrl, {
-			headers: {
-				accept: "application/vnd.github+json",
-				authorization: `Bearer ${env.__secretToken__}`,
-				"x-github-api-version": "2026-03-10",
-			},
-		})
+		const response: Response = await fetchGithubResource(nextResourceUrl, env.__secretToken__)
 
 		if (!response.ok) {
 			throw new Error(
@@ -46,4 +41,19 @@ export async function fetchGithubResourceDto<Schema extends v.GenericSchema>(
 
 	const checkedPages = await Promise.all(deferredCheckedPages)
 	return checkedPages.flat()
+}
+
+async function fetchGithubResource(url: string, secretToken: string): Promise<Response> {
+	try {
+		return await fetch(url, {
+			headers: {
+				accept: "application/vnd.github+json",
+				authorization: `Bearer ${secretToken}`,
+				"x-github-api-version": "2026-03-10",
+			},
+		})
+	} catch (error) {
+		assertError(error)
+		throw new Error(`Failed to fetch '${url}': ${error.message}`, { cause: error })
+	}
 }

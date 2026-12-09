@@ -17,6 +17,10 @@ vi.mock(import("#utilities/commands/RunCommand.ts"), () => ({
 			remainingResults.length > 1 ? remainingResults.shift() : remainingResults[0],
 		)
 
+		if (result.error !== undefined) {
+			throw result.error
+		}
+
 		if (result.exitCode !== undefined && result.exitCode !== 0) {
 			throw new CommandError({ program, args, exitCode: result.exitCode })
 		}
@@ -27,11 +31,13 @@ vi.mock(import("#utilities/commands/RunCommand.ts"), () => ({
 
 const resultsByCommand = new Map<string, Array<CommandResult>>()
 
-export type CommandResult = CommandSucceeded | CommandFailed
+export type CommandResult = CommandSucceeded | CommandFailed | CommandCrashed
 
-type CommandSucceeded = { output: string; exitCode?: 0 }
+type CommandSucceeded = { output: string; exitCode?: 0; error?: undefined }
 
-type CommandFailed = { output?: string; exitCode: number }
+type CommandFailed = { output?: string; exitCode: number; error?: undefined }
+
+type CommandCrashed = { output?: undefined; exitCode?: undefined; error: Error }
 
 const indent = "  "
 

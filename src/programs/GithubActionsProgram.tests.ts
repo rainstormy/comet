@@ -75,6 +75,27 @@ describe("when the event payload is missing in the file system", () => {
 	})
 })
 
+describe("when the event payload contains malformed JSON", () => {
+	const eventPath = "/github/workflow/event.json"
+	let exitCode: ExitCode
+
+	beforeEach(async () => {
+		mockGithubEnv({ eventPath })
+		mockFile(eventPath, "{ not json")
+		exitCode = await githubActionsProgram()
+	})
+
+	it(`exits with ${EXIT_CODE_GENERAL_ERROR}`, () => {
+		expect(exitCode).toBe(EXIT_CODE_GENERAL_ERROR)
+	})
+
+	it("prints an error message that describes the parsing failure", () => {
+		expect(printGithubActionsError).toHaveBeenCalledExactlyOnceWith(
+			expect.stringContaining(`Failed to parse '${eventPath}' as JSON`),
+		)
+	})
+})
+
 describe("when the 'github-token' input parameter is missing", () => {
 	const eventPath = "/github/workflow/event.json"
 	let exitCode: ExitCode
@@ -120,10 +141,11 @@ describe("when the pull request does not exist", () => {
 })
 
 describe("when a network error occurs while fetching data from the GitHub REST API", () => {
+	let resourceUrl: `${GithubUrlString}/${string}`
 	let exitCode: ExitCode
 
 	beforeEach(async () => {
-		const resourceUrl = mockGithubPullRequestEventDto()
+		resourceUrl = mockGithubPullRequestEventDto()
 		mockSabotagedGithubResourceDto(resourceUrl)
 		exitCode = await githubActionsProgram()
 	})
@@ -132,8 +154,10 @@ describe("when a network error occurs while fetching data from the GitHub REST A
 		expect(exitCode).toBe(EXIT_CODE_GENERAL_ERROR)
 	})
 
-	it("prints an error message that describes the network error", () => {
-		expect(printGithubActionsError).toHaveBeenCalledExactlyOnceWith("Network timeout")
+	it("prints an error message that describes the network error and the URL", () => {
+		expect(printGithubActionsError).toHaveBeenCalledExactlyOnceWith(
+			`Failed to fetch '${resourceUrl}': fetch failed`,
+		)
 	})
 })
 
@@ -492,6 +516,75 @@ describe("when the default 'comet.jsonc' configuration file is invalid", () => {
 		expect(printMessage).not.toHaveBeenCalled()
 		expect(printGithubActionsError).toHaveBeenCalledExactlyOnceWith(
 			"Failed to parse 'comet.jsonc' as a Comet configuration: 'rules' must be an object, but it is a number: 31",
+		)
+	})
+})
+
+describe.each`
+	path             | content
+	${"comet.json"}  | ${""}
+	${"comet.jsonc"} | ${'{\n\t// Missing comma between the properties.\n\t"extends": "base.json"\n\t"rules": {}\n}'}
+`(
+	"when the default '$path' configuration file contains malformed JSON",
+	(props: { path: string; content: string }) => {
+		let exitCode: ExitCode
+
+		beforeEach(async () => {
+			mockFile(props.path, props.content)
+			exitCode = await githubActionsProgram()
+		})
+
+		it(`exits with ${EXIT_CODE_INVALID_CONFIGURATION}`, () => {
+			expect(exitCode).toBe(EXIT_CODE_INVALID_CONFIGURATION)
+		})
+
+		it("prints an error message that describes the parsing failure", () => {
+			expect(printMessage).not.toHaveBeenCalled()
+			expect(printGithubActionsError).toHaveBeenCalledExactlyOnceWith(
+				expect.stringContaining(`Failed to parse '${props.path}' as JSON`),
+			)
+		})
+	},
+)
+
+describe("when 'config-path' points to a custom configuration file that contains malformed JSON", () => {
+	let exitCode: ExitCode
+
+	beforeEach(async () => {
+		mockGithubEnv({ configPath: "configs/team.json" })
+		mockFile("configs/team.json", "{ not json")
+		exitCode = await githubActionsProgram()
+	})
+
+	it(`exits with ${EXIT_CODE_INVALID_CONFIGURATION}`, () => {
+		expect(exitCode).toBe(EXIT_CODE_INVALID_CONFIGURATION)
+	})
+
+	it("prints an error message that describes the parsing failure", () => {
+		expect(printMessage).not.toHaveBeenCalled()
+		expect(printGithubActionsError).toHaveBeenCalledExactlyOnceWith(
+			expect.stringContaining("Failed to parse 'configs/team.json' as JSON"),
+		)
+	})
+})
+
+describe("when the configuration files extend each other in a cycle", () => {
+	let exitCode: ExitCode
+
+	beforeEach(async () => {
+		mockJsonFile("comet.json", { extends: "base.json" })
+		mockJsonFile("base.json", { extends: "./comet.json" })
+		exitCode = await githubActionsProgram()
+	})
+
+	it(`exits with ${EXIT_CODE_INVALID_CONFIGURATION}`, () => {
+		expect(exitCode).toBe(EXIT_CODE_INVALID_CONFIGURATION)
+	})
+
+	it("prints an error message that describes the cyclic dependency", () => {
+		expect(printMessage).not.toHaveBeenCalled()
+		expect(printGithubActionsError).toHaveBeenCalledExactlyOnceWith(
+			"Failed to parse 'comet.json' as a Comet configuration: 'extends' has a cyclic dependency in 'comet.json' -> 'base.json' -> 'comet.json'",
 		)
 	})
 })

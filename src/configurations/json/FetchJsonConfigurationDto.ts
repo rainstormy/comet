@@ -3,23 +3,37 @@ import {
 	JSON_CONFIGURATION_DTO,
 	type JsonConfigurationDto,
 } from "#configurations/json/dtos/JsonConfigurationDto.ts"
+import type { JsonValue } from "#types/JsonValue.ts"
 import { isNotNullish } from "#utilities/Arrays.ts"
 import { requireNotNullish } from "#utilities/Assertions.ts"
 import { readJsonFile } from "#utilities/files/Files.ts"
+import { InvalidConfigurationError } from "#utilities/InvalidConfigurationError.ts"
 import { collapseWhitespace, truncate } from "#utilities/Strings.ts"
 import { getDetailedValiIssue } from "#utilities/valibot/ValiIssue.ts"
 
 export async function fetchJsonConfigurationDto(path: string): Promise<JsonConfigurationDto> {
-	const json = await readJsonFile(path)
+	const json = await readConfigurationJson(path)
 
 	try {
 		return v.parse(JSON_CONFIGURATION_DTO, json)
 	} catch (error) {
 		if (error instanceof v.ValiError) {
-			throw new TypeError(
+			throw new InvalidConfigurationError(
 				`Failed to parse '${path}' as a Comet configuration: ${formatValiError(error.issues[0])}`,
 				{ cause: error },
 			)
+		}
+
+		throw error
+	}
+}
+
+async function readConfigurationJson(path: string): Promise<JsonValue> {
+	try {
+		return await readJsonFile(path)
+	} catch (error) {
+		if (error instanceof Error && error.cause instanceof SyntaxError) {
+			throw new InvalidConfigurationError(error.message, { cause: error })
 		}
 
 		throw error

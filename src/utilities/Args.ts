@@ -1,3 +1,4 @@
+import { InvalidConfigurationError } from "#utilities/InvalidConfigurationError.ts"
 import { pluralise } from "#utilities/Strings.ts"
 
 export function parseArgs<Option extends string>(
@@ -31,7 +32,7 @@ function assertNoInvalidOptions<Option extends string>(
 ): asserts parsedArgs is Record<Option, Array<string> | undefined> {
 	for (const observedOption of Object.keys(parsedArgs)) {
 		if (!(observedOption in schema)) {
-			throw new TypeError(`Unknown option '${observedOption}'`)
+			throw new InvalidConfigurationError(`Unknown option '${observedOption}'`)
 		}
 	}
 }
@@ -44,7 +45,7 @@ function assertRequiredOptions<Option extends string>(
 
 	for (const [option, { required }] of constraints) {
 		if (required && !(option in parsedArgs)) {
-			throw new TypeError(`${option} is required`)
+			throw new InvalidConfigurationError(`${option} is required`)
 		}
 	}
 }
@@ -65,7 +66,7 @@ function assertExactNumberOfOptionArguments<Option extends string>(
 
 			if (min !== null && min === max && count !== min) {
 				const constraint = `exactly ${min} ${pluralise(min, "argument")}`
-				throw new TypeError(`'${option}' requires ${constraint}, but got ${count}`)
+				throw new InvalidConfigurationError(`'${option}' requires ${constraint}, but got ${count}`)
 			}
 		}
 	}
@@ -86,7 +87,7 @@ function assertMinimumNumberOfOptionArguments<Option extends string>(
 
 			if (min !== null && count < min) {
 				const constraint = `at least ${min} ${pluralise(min, "argument")}`
-				throw new TypeError(`'${option}' requires ${constraint}, but got ${count}`)
+				throw new InvalidConfigurationError(`'${option}' requires ${constraint}, but got ${count}`)
 			}
 		}
 	}
@@ -107,7 +108,7 @@ function assertMaximumNumberOfOptionArguments<Option extends string>(
 
 			if (max !== null && count > max) {
 				const constraint = `at most ${max} ${pluralise(max, "argument")}`
-				throw new TypeError(`'${option}' requires ${constraint}, but got ${count}`)
+				throw new InvalidConfigurationError(`'${option}' requires ${constraint}, but got ${count}`)
 			}
 		}
 	}

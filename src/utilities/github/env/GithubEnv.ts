@@ -2,6 +2,7 @@ import process from "node:process"
 import { type HttpUrlString, requireHttpUrlString } from "#types/HttpUrlString.ts"
 import { requireNotBlankString } from "#utilities/Assertions.ts"
 import type { GithubUrlString } from "#utilities/github/api/GithubUrlString.ts"
+import { InvalidConfigurationError } from "#utilities/InvalidConfigurationError.ts"
 
 export type GithubEnv = {
 	apiBaseUrl: GithubUrlString
@@ -45,11 +46,17 @@ function envHttpUrlString(key: EnvKey): HttpUrlString {
 
 function envString(key: EnvKey): string {
 	const value = process.env[key]?.trim() ?? null
-	return requireNotBlankString(value, () =>
-		isInputParameter(key)
-			? `The 'rainstormy/comet' action expects the '${nameOfInputParameter(key)}' input parameter to be set`
-			: `Expected the environment variable '${key}' to be set`,
-	)
+
+	if (isInputParameter(key)) {
+		if (value === null || value === "") {
+			throw new InvalidConfigurationError(
+				`The 'rainstormy/comet' action expects the '${nameOfInputParameter(key)}' input parameter to be set`,
+			)
+		}
+		return value
+	}
+
+	return requireNotBlankString(value, () => `Expected the environment variable '${key}' to be set`)
 }
 
 function envStringOrNull(key: EnvKey): string | null {

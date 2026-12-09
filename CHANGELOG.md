@@ -6,6 +6,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0), 
 
 ## [Unreleased]
 ### Fixed
+- Exit with code 1 instead of 2 on network failures and unexpected errors, and include the URL in network error messages.
 - `useLineWrapping`: Ignore trailing whitespace such as Markdown line breaks.
 
 ## [2.1.4] - 2026-12-07

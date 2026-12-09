@@ -426,6 +426,28 @@ describe("when the 'git remote' command raises an error", () => {
 	})
 })
 
+describe("when an unexpected programming error occurs", () => {
+	let exitCode: ExitCode
+
+	beforeEach(async () => {
+		mockCommand("git remote", {
+			error: new TypeError("Cannot read properties of undefined (reading 'length')"),
+		})
+		exitCode = await commandLineProgram([])
+	})
+
+	it(`exits with ${EXIT_CODE_GENERAL_ERROR}`, () => {
+		expect(exitCode).toBe(EXIT_CODE_GENERAL_ERROR)
+	})
+
+	it("prints the error message", () => {
+		expect(printMessage).not.toHaveBeenCalled()
+		expect(printCommandLineError).toHaveBeenCalledExactlyOnceWith(
+			"Cannot read properties of undefined (reading 'length')",
+		)
+	})
+})
+
 describe("when the 'git rev-parse' command raises an error", () => {
 	let exitCode: ExitCode
 
@@ -827,6 +849,74 @@ describe("when the default 'comet.jsonc' configuration file is invalid", () => {
 		expect(printMessage).not.toHaveBeenCalled()
 		expect(printCommandLineError).toHaveBeenCalledExactlyOnceWith(
 			"Failed to parse 'comet.jsonc' as a Comet configuration: 'rules' must be an object, but it is a number: 31",
+		)
+	})
+})
+
+describe.each`
+	path             | content
+	${"comet.json"}  | ${""}
+	${"comet.jsonc"} | ${'{\n\t// Missing comma between the properties.\n\t"extends": "base.json"\n\t"rules": {}\n}'}
+`(
+	"when the default '$path' configuration file contains malformed JSON",
+	(props: { path: string; content: string }) => {
+		let exitCode: ExitCode
+
+		beforeEach(async () => {
+			mockFile(props.path, props.content)
+			exitCode = await commandLineProgram([])
+		})
+
+		it(`exits with ${EXIT_CODE_INVALID_CONFIGURATION}`, () => {
+			expect(exitCode).toBe(EXIT_CODE_INVALID_CONFIGURATION)
+		})
+
+		it("prints an error message that describes the parsing failure", () => {
+			expect(printMessage).not.toHaveBeenCalled()
+			expect(printCommandLineError).toHaveBeenCalledExactlyOnceWith(
+				expect.stringContaining(`Failed to parse '${props.path}' as JSON`),
+			)
+		})
+	},
+)
+
+describe("when '--config' points to a custom configuration file that contains malformed JSON", () => {
+	let exitCode: ExitCode
+
+	beforeEach(async () => {
+		mockFile("configs/team.json", "{ not json")
+		exitCode = await commandLineProgram(["--config", "configs/team.json"])
+	})
+
+	it(`exits with ${EXIT_CODE_INVALID_CONFIGURATION}`, () => {
+		expect(exitCode).toBe(EXIT_CODE_INVALID_CONFIGURATION)
+	})
+
+	it("prints an error message that describes the parsing failure", () => {
+		expect(printMessage).not.toHaveBeenCalled()
+		expect(printCommandLineError).toHaveBeenCalledExactlyOnceWith(
+			expect.stringContaining("Failed to parse 'configs/team.json' as JSON"),
+		)
+	})
+})
+
+describe("when the configuration files extend each other in a cycle", () => {
+	let exitCode: ExitCode
+
+	beforeEach(async () => {
+		mockJsonFile("comet.json", { extends: "base.json" })
+		mockJsonFile("base.json", { extends: "./comet.json" })
+		exitCode = await commandLineProgram([])
+	})
+
+	it(`exits with ${EXIT_CODE_INVALID_CONFIGURATION}`, () => {
+		expect(exitCode).toBe(EXIT_CODE_INVALID_CONFIGURATION)
+	})
+
+	it("prints an error message that describes the cyclic dependency", () => {
+		expect(printMessage).not.toHaveBeenCalled()
+		expect(printCommandLineError).toHaveBeenCalledExactlyOnceWith(
+			"Failed to parse 'comet.json' as a Comet configuration: 'extends' has a cyclic dependency in 'comet.json' -> 'base.json' -> 'comet.json'",
 		)
 	})
 })
