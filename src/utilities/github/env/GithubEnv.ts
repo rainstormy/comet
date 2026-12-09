@@ -1,8 +1,8 @@
 import process from "node:process"
 import { type HttpUrlString, requireHttpUrlString } from "#types/HttpUrlString.ts"
 import { requireNotBlankString } from "#utilities/Assertions.ts"
+import { InvalidConfigurationError } from "#utilities/configurations/InvalidConfigurationError.ts"
 import type { GithubUrlString } from "#utilities/github/api/GithubUrlString.ts"
-import { InvalidConfigurationError } from "#utilities/InvalidConfigurationError.ts"
 
 export type GithubEnv = {
 	apiBaseUrl: GithubUrlString

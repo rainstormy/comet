@@ -14,9 +14,9 @@ import {
 	EXIT_CODE_SUCCESS,
 	type ExitCode,
 } from "#types/ExitCode.ts"
-import { defineOptions, parseArgs } from "#utilities/Args.ts"
 import { assertError } from "#utilities/Assertions.ts"
-import { InvalidConfigurationError } from "#utilities/InvalidConfigurationError.ts"
+import { defineOptions, parseArgs } from "#utilities/configurations/Args.ts"
+import { InvalidConfigurationError } from "#utilities/configurations/InvalidConfigurationError.ts"
 import {
 	printCommandLineError,
 	printCommandLineWarning,

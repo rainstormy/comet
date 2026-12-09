@@ -6,8 +6,8 @@ import {
 import type { JsonValue } from "#types/JsonValue.ts"
 import { isNotNullish } from "#utilities/Arrays.ts"
 import { requireNotNullish } from "#utilities/Assertions.ts"
+import { InvalidConfigurationError } from "#utilities/configurations/InvalidConfigurationError.ts"
 import { readJsonFile } from "#utilities/files/Files.ts"
-import { InvalidConfigurationError } from "#utilities/InvalidConfigurationError.ts"
 import { collapseWhitespace, truncate } from "#utilities/Strings.ts"
 import { getDetailedValiIssue } from "#utilities/valibot/ValiIssue.ts"
 

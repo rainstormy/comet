@@ -1,4 +1,4 @@
-import { InvalidConfigurationError } from "#utilities/InvalidConfigurationError.ts"
+import { InvalidConfigurationError } from "#utilities/configurations/InvalidConfigurationError.ts"
 import { pluralise } from "#utilities/Strings.ts"
 
 export function parseArgs<Option extends string>(

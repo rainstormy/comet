@@ -13,8 +13,8 @@ import {
 	type ExitCode,
 } from "#types/ExitCode.ts"
 import { assertError } from "#utilities/Assertions.ts"
+import { InvalidConfigurationError } from "#utilities/configurations/InvalidConfigurationError.ts"
 import { githubEnv } from "#utilities/github/env/GithubEnv.ts"
-import { InvalidConfigurationError } from "#utilities/InvalidConfigurationError.ts"
 import { printGithubActionsError, printGithubActionsWarning } from "#utilities/logging/Logger.ts"
 import { deepMerge } from "#utilities/Objects.ts"
 
