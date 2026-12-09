@@ -1,5 +1,5 @@
 import process from "node:process"
-import { type HttpUrlString, requireHttpUrlString } from "#types/HttpUrlString.ts"
+import { type HttpUrlString, isHttpUrlString } from "#types/HttpUrlString.ts"
 import { InvalidConfigurationError } from "#utilities/configurations/InvalidConfigurationError.ts"
 import type { GithubUrlString } from "#utilities/github/api/GithubUrlString.ts"
 
@@ -37,10 +37,14 @@ export function clearCachedGithubEnv(): void {
 
 function envHttpUrlString(key: EnvKey): HttpUrlString {
 	const value = process.env[key]?.trim() ?? null
-	return requireHttpUrlString(
-		value,
-		() => `Expected the environment variable '${key}' to be a URL string, but got '${value}'`,
-	)
+
+	if (!isHttpUrlString(value)) {
+		throw new TypeError(
+			`Expected the environment variable '${key}' to be a URL string, but got '${value}'`,
+		)
+	}
+
+	return value
 }
 
 function envString(key: EnvKey): string {
