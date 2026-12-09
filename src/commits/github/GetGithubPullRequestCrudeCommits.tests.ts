@@ -750,12 +750,16 @@ describe.each`
 )
 
 describe("when a network error occurs", () => {
+	let resourceUrl: `${GithubUrlString}/${string}`
+
 	beforeEach(() => {
-		const resourceUrl = mockGithubPullRequestEventDto()
+		resourceUrl = mockGithubPullRequestEventDto()
 		mockSabotagedGithubResourceDto(resourceUrl)
 	})
 
 	it("throws an error", async () => {
-		await expect(getGithubPullRequestCrudeCommits()).rejects.toThrow("Network timeout")
+		await expect(getGithubPullRequestCrudeCommits()).rejects.toThrow(
+			`Failed to fetch '${resourceUrl}': fetch failed`,
+		)
 	})
 })

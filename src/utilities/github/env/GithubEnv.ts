@@ -1,6 +1,6 @@
 import process from "node:process"
-import { type HttpUrlString, requireHttpUrlString } from "#types/HttpUrlString.ts"
-import { requireNotBlankString } from "#utilities/Assertions.ts"
+import { type HttpUrlString, isHttpUrlString } from "#types/HttpUrlString.ts"
+import { InvalidConfigurationError } from "#utilities/configurations/InvalidConfigurationError.ts"
 import type { GithubUrlString } from "#utilities/github/api/GithubUrlString.ts"
 
 export type GithubEnv = {
@@ -37,19 +37,28 @@ export function clearCachedGithubEnv(): void {
 
 function envHttpUrlString(key: EnvKey): HttpUrlString {
 	const value = process.env[key]?.trim() ?? null
-	return requireHttpUrlString(
-		value,
-		() => `Expected the environment variable '${key}' to be a URL string, but got '${value}'`,
-	)
+
+	if (!isHttpUrlString(value)) {
+		throw new TypeError(
+			`Expected the environment variable '${key}' to be a URL string, but got '${value}'`,
+		)
+	}
+
+	return value
 }
 
 function envString(key: EnvKey): string {
-	const value = process.env[key]?.trim() ?? null
-	return requireNotBlankString(value, () =>
-		isInputParameter(key)
-			? `The 'rainstormy/comet' action expects the '${nameOfInputParameter(key)}' input parameter to be set`
-			: `Expected the environment variable '${key}' to be set`,
-	)
+	const value = process.env[key]?.trim() ?? ""
+
+	if (value === "") {
+		throw isInputParameter(key)
+			? new InvalidConfigurationError(
+					`The 'rainstormy/comet' action expects the '${nameOfInputParameter(key)}' input parameter to be set`,
+				)
+			: new TypeError(`Expected the environment variable '${key}' to be set`)
+	}
+
+	return value
 }
 
 function envStringOrNull(key: EnvKey): string | null {

@@ -8,6 +8,7 @@ import type {
 import { fetchJsonConfigurationDto } from "#configurations/json/FetchJsonConfigurationDto.ts"
 import type { RuleKey, RulesetConfiguration } from "#configurations/RulesetConfiguration.ts"
 import { isNotEmptyString, isNotNullishValue, uniqueItems } from "#utilities/Arrays.ts"
+import { InvalidConfigurationError } from "#utilities/configurations/InvalidConfigurationError.ts"
 import { isReadableFile, normalisePath } from "#utilities/files/Files.ts"
 import { type DeepPartial, deepMerge } from "#utilities/Objects.ts"
 import { formatCount } from "#utilities/Strings.ts"
@@ -32,7 +33,7 @@ export async function getConfiguration(configPath: string): Promise<DeepPartial<
 	while (currentPath !== null) {
 		if (visitedPaths.includes(currentPath)) {
 			const cyclicPath = [...visitedPaths, currentPath].map((path) => `'${path}'`).join(" -> ")
-			throw new TypeError(
+			throw new InvalidConfigurationError(
 				`Failed to parse '${currentPath}' as a Comet configuration: 'extends' has a cyclic dependency in ${cyclicPath}`,
 			)
 		}

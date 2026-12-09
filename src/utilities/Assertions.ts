@@ -16,23 +16,6 @@ export function assertNotNullish<Value extends NonNullable<unknown>>(
 	}
 }
 
-export function requireNotBlankString(
-	value: unknown,
-	errorMessage: (invalidValue: unknown) => string,
-): string {
-	assertNotBlankString(value, errorMessage)
-	return value
-}
-
-export function assertNotBlankString(
-	value: unknown,
-	errorMessage: (invalidValue: unknown) => string,
-): asserts value is string {
-	if (typeof value !== "string" || value.trim().length === 0) {
-		throw new TypeError(errorMessage(value))
-	}
-}
-
 export function assertError(error: unknown): asserts error is Error {
 	if (!(error instanceof Error)) {
 		throw error

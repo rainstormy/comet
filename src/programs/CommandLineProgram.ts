@@ -14,8 +14,9 @@ import {
 	EXIT_CODE_SUCCESS,
 	type ExitCode,
 } from "#types/ExitCode.ts"
-import { defineOptions, parseArgs } from "#utilities/Args.ts"
 import { assertError } from "#utilities/Assertions.ts"
+import { defineOptions, parseArgs } from "#utilities/configurations/Args.ts"
+import { InvalidConfigurationError } from "#utilities/configurations/InvalidConfigurationError.ts"
 import {
 	printCommandLineError,
 	printCommandLineWarning,
@@ -53,7 +54,9 @@ export async function commandLineProgram(args: Array<string>): Promise<ExitCode>
 	} catch (error) {
 		assertError(error)
 		printCommandLineError(error.message)
-		return error instanceof TypeError ? EXIT_CODE_INVALID_CONFIGURATION : EXIT_CODE_GENERAL_ERROR
+		return error instanceof InvalidConfigurationError
+			? EXIT_CODE_INVALID_CONFIGURATION
+			: EXIT_CODE_GENERAL_ERROR
 	}
 }
 

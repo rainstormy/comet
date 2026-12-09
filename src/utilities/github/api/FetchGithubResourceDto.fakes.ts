@@ -85,7 +85,7 @@ export function mockNonexistingGithubResourceDto(
 }
 
 export function mockSabotagedGithubResourceDto(url: `${GithubUrlString}/${string}`): void {
-	mockFetchError({ url, headers: expectedRequestHeaders() }, new Error("Network timeout"))
+	mockFetchError({ url, headers: expectedRequestHeaders() }, new TypeError("fetch failed"))
 }
 
 function expectedRequestHeaders(): Record<string, string> {
