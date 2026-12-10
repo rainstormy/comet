@@ -152,3 +152,50 @@ describe("when verifying a set of multiple commits and all commits have committe
 		})
 	})
 })
+
+describe.each`
+	patterns
+	${[""]}
+	${["", ""]}
+	${["", "  "]}
+	${["\t", " \n "]}
+`(
+	"when the configured patterns of $patterns are all blank",
+	(props: { patterns: Array<string> }) => {
+		const blank = emptyRulesetConfiguration({
+			[rule]: { level: "error", options: { patterns: props.patterns } },
+		})
+		const commit = fakeCommit({ committerEmail: "claus@santasworkshop.com" })
+		const actualConcerns = mapCommitsToConcerns([commit], blank)
+
+		it("accepts every committer's email address", () => {
+			expect(actualConcerns).toEqual<Concerns>([])
+		})
+	},
+)
+
+describe.each`
+	blankPattern
+	${""}
+	${" "}
+	${"\t"}
+`(
+	"when a blank pattern of $blankPattern is configured alongside a valid, non-blank pattern",
+	(props: { blankPattern: string }) => {
+		const withBlank = emptyRulesetConfiguration({
+			[rule]: {
+				level: "error",
+				options: { patterns: [props.blankPattern, String.raw`\w+@fastforward\.com`] },
+			},
+		})
+		const rejectedCommit = fakeCommit({ committerEmail: "claus@santasworkshop.com" })
+		const acceptedCommit = fakeCommit({ committerEmail: "tmnt@fastforward.com" })
+		const actualConcerns = mapCommitsToConcerns([rejectedCommit, acceptedCommit], withBlank)
+
+		it("ignores the blank patterns and enforces the valid pattern", () => {
+			expect(actualConcerns).toEqual<Concerns>([
+				userIdentityConcern(rule, rejectedCommit.sha, { field: "committer:email" }),
+			])
+		})
+	},
+)

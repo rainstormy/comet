@@ -432,9 +432,12 @@ describe.each`
 	${"noExcessiveCommitsPerBranch"} | ${{ maxCommits: 8 }}
 	${"noRestrictedTrailers"}        | ${{ restrictedKeys: ["Co-authored-by", "Reviewed-by"] }}
 	${"useAuthorEmailPatterns"}      | ${{ patterns: [String.raw`.+@example\.com`, String.raw`.+@users\.noreply\.github\.com`] }}
+	${"useAuthorEmailPatterns"}      | ${{ patterns: [String.raw`\d+\+.+@users\.noreply\.github\.com`] }}
 	${"useAuthorNamePatterns"}       | ${{ patterns: ["Ada Lovelace", String.raw`Grace .+`] }}
+	${"useAuthorNamePatterns"}       | ${{ patterns: [String.raw`\p{Lu}.*\s.+`] }}
 	${"useCommitterEmailPatterns"}   | ${{ patterns: [String.raw`automation@.+\.dev`] }}
 	${"useCommitterNamePatterns"}    | ${{ patterns: ["Release Robot", String.raw`Dependabot .+`] }}
+	${"useCommitterNamePatterns"}    | ${{ patterns: [String.raw`dependabot\[bot\]`] }}
 	${"useConciseSubjects"}          | ${{ maxLength: 64 }}
 	${"useImperativeSubjects"}       | ${{ whitelist: ["Revert", "Release"] }}
 	${"useIssueLinks"}               | ${{ position: "anywhere" }}
@@ -1454,6 +1457,31 @@ describe("a configuration file with an unknown option in 'issueLinks'", () => {
 		)
 	})
 })
+
+describe.each`
+	ruleKey                        | pattern                  | expectedError
+	${"useAuthorEmailPatterns"}    | ${"["}                   | ${"'patterns' of 'useAuthorEmailPatterns' must only contain valid regular expressions, but it contains a string: ["}
+	${"useAuthorNamePatterns"}     | ${String.raw`\-`}        | ${String.raw`'patterns' of 'useAuthorNamePatterns' must only contain valid regular expressions, but it contains a string: \-`}
+	${"useCommitterEmailPatterns"} | ${"(unclosed"}           | ${"'patterns' of 'useCommitterEmailPatterns' must only contain valid regular expressions, but it contains a string: (unclosed"}
+	${"useCommitterNamePatterns"}  | ${String.raw`Grace\_.+`} | ${String.raw`'patterns' of 'useCommitterNamePatterns' must only contain valid regular expressions, but it contains a string: Grace\_.+`}
+`(
+	"a configuration file with an invalid regular expression in $ruleKey",
+	(props: { ruleKey: RuleKey; pattern: string; expectedError: string }) => {
+		beforeEach(() => {
+			mockJsonFile(path, {
+				rules: {
+					[props.ruleKey]: { level: "error", options: { patterns: ["valid", props.pattern] } },
+				},
+			})
+		})
+
+		it("raises an error", async () => {
+			await expect(getConfiguration(path)).rejects.toThrow(
+				`Failed to parse 'comet.json' as a Comet configuration: ${props.expectedError}`,
+			)
+		})
+	},
+)
 
 describe("a configuration file with 'issueLinks' being null", () => {
 	beforeEach(() => {

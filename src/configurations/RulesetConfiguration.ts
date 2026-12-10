@@ -1,5 +1,6 @@
 import * as v from "valibot"
 import { naturalNumber } from "#types/NaturalNumber.ts"
+import { regexPatternArray } from "#types/RegexPatternArray.ts"
 import { stringArray } from "#types/StringArray.ts"
 
 export type RulesetConfiguration = v.InferOutput<typeof RULESET_CONFIGURATION_SCHEMA>
@@ -20,11 +21,11 @@ export const RULESET_CONFIGURATION_SCHEMA = v.strictObject({
 	noSingleWordSubjects: EMPTY_RULE_CONFIGURATION,
 	noSquashMarkers: EMPTY_RULE_CONFIGURATION,
 	noUnexpectedPunctuation: EMPTY_RULE_CONFIGURATION,
-	useAuthorEmailPatterns: ruleConfiguration({ patterns: stringArray() }),
-	useAuthorNamePatterns: ruleConfiguration({ patterns: stringArray() }),
+	useAuthorEmailPatterns: ruleConfiguration({ patterns: regexPatternArray() }),
+	useAuthorNamePatterns: ruleConfiguration({ patterns: regexPatternArray() }),
 	useCapitalisedSubjects: EMPTY_RULE_CONFIGURATION,
-	useCommitterEmailPatterns: ruleConfiguration({ patterns: stringArray() }),
-	useCommitterNamePatterns: ruleConfiguration({ patterns: stringArray() }),
+	useCommitterEmailPatterns: ruleConfiguration({ patterns: regexPatternArray() }),
+	useCommitterNamePatterns: ruleConfiguration({ patterns: regexPatternArray() }),
 	useConciseSubjects: ruleConfiguration({ maxLength: naturalNumber() }),
 	useConventionalCommits: EMPTY_RULE_CONFIGURATION,
 	useEmptyLineBeforeBody: EMPTY_RULE_CONFIGURATION,

@@ -1,8 +1,7 @@
 import type { Commits } from "#commits/Commit.ts"
-import type { RuleKey, RulesetConfiguration } from "#configurations/RulesetConfiguration.ts"
+import type { RulesetConfiguration } from "#configurations/RulesetConfiguration.ts"
 import type { Concern } from "#rules/concerns/Concern.ts"
-import { userIdentityConcern } from "#rules/concerns/UserIdentityConcern.ts"
-import { regexUnion } from "#utilities/Regexes.ts"
+import { getUserIdentityConcerns } from "#rules/concerns/UserIdentityConcern.ts"
 
 /**
  * Rejects commits where the committer's name does not match one of the configured regex patterns.
@@ -128,25 +127,5 @@ export function* useCommitterNamePatterns(
 	commits: Commits,
 	ruleset: RulesetConfiguration,
 ): Generator<Concern> {
-	const rule: RuleKey = "useCommitterNamePatterns"
-	const configuration = ruleset[rule]
-
-	if (configuration.level === "off") {
-		return
-	}
-
-	const patterns = configuration.options.patterns
-
-	if (patterns.length === 0) {
-		return
-	}
-
-	const regex = new RegExp(`^${regexUnion(patterns)}$`, "u")
-	const field = { field: "committer:name" } as const
-
-	for (const commit of commits) {
-		if (!regex.test(commit.committerName)) {
-			yield userIdentityConcern(rule, commit.sha, field)
-		}
-	}
+	yield* getUserIdentityConcerns(ruleset, commits, "useCommitterNamePatterns", "committer:name")
 }

@@ -134,7 +134,7 @@ function discardNoisyProperties(properties: Array<string>): Array<string> {
 
 function formatExpected(issue: v.GenericIssue): string {
 	const expected = getExpectedDescription(issue)
-	return `must be ${expected}`
+	return expected.startsWith("only contain ") ? `must ${expected}` : `must be ${expected}`
 }
 
 function getExpectedDescription(issue: v.GenericIssue): string {
