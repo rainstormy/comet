@@ -5,6 +5,9 @@ This file documents all notable changes to this project.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0), and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ## [Unreleased]
+### Changed
+- `useAuthorEmailPatterns`, `useAuthorNamePatterns`, `useCommitterEmailPatterns`, `useCommitterNamePatterns`: Report invalid regular expressions as configuration errors.
+
 ### Fixed
 - Exit with code 1 instead of 2 on network failures and unexpected errors, and include the URL in network error messages.
 - `useLineWrapping`: Ignore trailing whitespace such as Markdown line breaks.

@@ -8,7 +8,9 @@ import { capitalise } from "#utilities/Strings.ts"
 await Promise.all([generateJsonSchema("dist/schema.json"), generateRuleDocs("docs/rules/")])
 
 async function generateJsonSchema(destination: string): Promise<void> {
-	const output = JSON.stringify(toJsonSchema(JSON_CONFIGURATION_DTO))
+	// Custom `v.check()` actions cannot be converted to JSON Schema automatically.
+	// Express their constraints through `v.metadata()` instead, or leave them to be enforced at runtime only.
+	const output = JSON.stringify(toJsonSchema(JSON_CONFIGURATION_DTO, { ignoreActions: ["check"] }))
 	await writeFile(destination, output, "utf8")
 }
 
