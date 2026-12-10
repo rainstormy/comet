@@ -2,6 +2,7 @@ import type { Commit, Commits } from "#commits/Commit.ts"
 import type { RulesetConfiguration } from "#configurations/RulesetConfiguration.ts"
 import type { Concern } from "#rules/concerns/Concern.ts"
 import type { CommitSha } from "#types/CommitSha.ts"
+import { isNotBlankString } from "#utilities/Arrays.ts"
 import { regexUnion } from "#utilities/Regexes.ts"
 
 export type UserIdentityConcern = {
@@ -36,7 +37,7 @@ export function* getUserIdentityConcerns(
 		return
 	}
 
-	const patterns = configuration.options.patterns
+	const patterns = configuration.options.patterns.filter(isNotBlankString)
 
 	if (patterns.length === 0) {
 		return

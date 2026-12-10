@@ -7,6 +7,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0), 
 ## [Unreleased]
 ### Changed
 - `useAuthorEmailPatterns`, `useAuthorNamePatterns`, `useCommitterEmailPatterns`, `useCommitterNamePatterns`: Report invalid regular expressions as configuration errors.
+- `useAuthorEmailPatterns`, `useAuthorNamePatterns`, `useCommitterEmailPatterns`, `useCommitterNamePatterns`: Ignore blank patterns instead of rejecting every commit.
 
 ### Fixed
 - Exit with code 1 instead of 2 on network failures and unexpected errors, and include the URL in network error messages.

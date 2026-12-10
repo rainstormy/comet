@@ -24,6 +24,10 @@ export function isNotEmptyString(item: unknown): boolean {
 	return item !== ""
 }
 
+export function isNotBlankString(item: string): boolean {
+	return item.trim() !== ""
+}
+
 export type NonEmptyArray<Item> = [Item, ...Array<Item>]
 
 // oxlint-disable-next-line typescript/explicit-function-return-type -- Rely on type inference for Valibot schemas.
