@@ -1,5 +1,5 @@
 import type { Commits } from "#commits/Commit.ts"
-import { isToken, tokenRangeEnd } from "#commits/Token.ts"
+import { isAlphanumericToken, isToken, tokenRangeEnd } from "#commits/Token.ts"
 import type { RuleKey, RulesetConfiguration } from "#configurations/RulesetConfiguration.ts"
 import type { Concern } from "#rules/concerns/Concern.ts"
 import { subjectConcern } from "#rules/concerns/SubjectConcern.ts"
@@ -55,6 +55,7 @@ import { nonEmptyRangeOf } from "#types/CharacterRange.ts"
  * The following kinds of tokens do _not_ count as alphanumeric characters:
  *
  * - Conventional Commits prefixes, e.g. `feat:` and `fix(api)!:`.
+ * - Inline code phrases without letters or digits, e.g. `` `---` `` and `` ` ` ``.
  * - Issue links, e.g. `#7` and `NEOWISE-2020`.
  * - Revert markers, e.g. `Revert` in `Revert "..."`.
  * - Squash markers, e.g. `fixup!` and `squash!`.
@@ -84,6 +85,10 @@ import { nonEmptyRangeOf } from "#types/CharacterRange.ts"
  *
  * ```
  * ``
+ * ```
+ *
+ * ```
+ * `---`
  * ```
  *
  * ```
@@ -130,7 +135,7 @@ export function* noBlankSubjects(
 	for (const commit of commits) {
 		if (
 			commit.subject.some(isToken("hyperlink", "semver", "word")) ||
-			commit.subject.some((token) => token.type === "code" && token.value !== "``")
+			commit.subject.some((token) => token.type === "code" && isAlphanumericToken(token))
 		) {
 			continue
 		}
@@ -139,8 +144,7 @@ export function* noBlankSubjects(
 			commit.subject.findLastIndex(isToken("conventional", "issuelink", "revert", "squash")) + 1
 
 		const blankEnd = tokenRangeEnd(commit.subject)
-		const blankStart =
-			firstBlankIndex !== -1 ? (commit.subject[firstBlankIndex]?.range[0] ?? blankEnd) : 0
+		const blankStart = commit.subject[firstBlankIndex]?.range[0] ?? blankEnd
 
 		yield subjectConcern(rule, commit.sha, { range: nonEmptyRangeOf(blankStart, blankEnd) })
 	}

@@ -27,6 +27,8 @@ describe.each`
 	${"??"}    | ${[0, 2]}
 	${"..."}   | ${[0, 3]}
 	${"``"}    | ${[0, 2]}
+	${"` `"}   | ${[0, 3]}
+	${"`---`"} | ${[0, 5]}
 `(
 	"when the subject of $subject only contains whitespace or punctuation characters",
 	(props: { subject: string; expectedRange: CharacterRange }) => {
@@ -63,6 +65,7 @@ describe.each`
 	${'Revert ""'}                               | ${[6, 9]}
 	${'Revert "Revert """'}                      | ${[14, 18]}
 	${"fixup! fixup! "}                          | ${[13, 14]}
+	${"fixup! `  ...`"}                          | ${[6, 14]}
 	${" squash!  "}                              | ${[8, 10]}
 	${'amend! Revert " "'}                       | ${[13, 17]}
 	${'squash!fixup! revert " revert " GH-67 "'} | ${[37, 39]}
