@@ -1,6 +1,8 @@
 import type { CharacterRange } from "#types/CharacterRange.ts"
 import type { NonEmptyArray } from "#utilities/Arrays.ts"
 
+const ALPHANUMERIC_REGEX = /[\p{L}\p{N}]/u
+
 export type Token<Type extends TokenType = TokenType> = {
 	type: Type
 	value: string
@@ -121,6 +123,10 @@ export function tokenOverflowRange(tokens: Tokens, maxLength: number): Character
 	return overflowStart !== null && overflowEnd !== overflowStart
 		? [overflowStart, overflowEnd]
 		: null
+}
+
+export function isAlphanumericToken(token: Token): boolean {
+	return ALPHANUMERIC_REGEX.test(token.value)
 }
 
 /**
