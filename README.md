@@ -178,7 +178,7 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
-      - uses: rainstormy/comet@7ebf7b9ccc8e3d16154a3f884c9f26b460bfb329 # v2.1.4
+      - uses: rainstormy/comet@daab8e8bfcf521d1e54c9280efdb41119dd6d804 # v2.1.5
         with:
           github-token: ${{ github.token }}
           config-path: .github/comet.jsonc
@@ -191,7 +191,7 @@ Override the settings you want to change, for example:
 
 ```json
 {
-  "$schema": "https://unpkg.com/@rainstormy/comet@2.1.4/schema.json",
+  "$schema": "https://unpkg.com/@rainstormy/comet@2.1.5/schema.json",
   "rules": {
     "noMergeCommits": "error",
     "useConciseSubjects": {
@@ -211,7 +211,7 @@ Validate the configuration file and enable code completion with the official JSO
 
 ```json
 {
-  "$schema": "https://unpkg.com/@rainstormy/comet@2.1.4/schema.json"
+  "$schema": "https://unpkg.com/@rainstormy/comet@2.1.5/schema.json"
 }
 ```
 
