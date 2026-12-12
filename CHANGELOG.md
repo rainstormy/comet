@@ -13,6 +13,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0), 
 - Exit with code 1 instead of 2 on network failures and unexpected errors, and include the URL in network error messages.
 - `noBlankSubjects`: Reject subjects that only contain code spans without letters or digits.
 - `useLineWrapping`: Ignore trailing whitespace such as Markdown line breaks.
+- `useImperativeSubjects`: Accept `defrag`, `deinterlace`, `deionise`/`deionize`, `delaminate`, `demineralise`/`demineralize`, `demist`, `demo`, `depilate`, `deplane`, `deplatform`, `derisk`, `detrain`, `detune`, `diagram`, `downmix`, `factorise`/`factorize`, `firewall`, `footnote`, `forage`, `foray`, `gamify`, `geofence`, `geotag`, `graph`, `iconify`, `interoperate`, `interpenetrate`, `jitter`, `message`, `metabolise`/`metabolize`, `misconstrue`, `miscount`, `misdeal`, `misdeliver`, `misdiagnose`, `misdial`, `misestimate`, `misfile`, `misfire`, `misprint`, `misprize`, `mispronounce`, `misquote`, `misread`, `misremember`, `misreport`, `mistime`, `mistranslate`, `outpace`, `overcomplicate`, `overcook`, `overexpose`, `overextend`, `overfeed`, `overtax`, `overthink`, `precook`, `predate`, `prerecord`, `preregister`, `preschedule`, `preselect`, `pretest`, `recontextualise`/`recontextualize`, `redelegate`, `redeliver`, `reengineer`, `refocus`, `refold`, `reforge`, `reformulate`, `reoccur`, `reoffend`, `screenshare`, `shadowban`, `shortlist`, `signpost`, `slosh`, `slot`, `staple`, `star`, `starch`.
 
 ## [2.1.4] - 2026-12-07
 ### Changed
