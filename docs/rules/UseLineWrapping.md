@@ -51,6 +51,7 @@ The following kinds of tokens do _not_ count towards the character limit:
 - Inline code phrases (enclosed in backticks).
 - Issue links, e.g. `#7` and `NEOWISE-2020`.
 - Trailers, e.g. `Co-authored-by:`.
+- Trailing whitespace such as two spaces for a Markdown line break.
 
 ## Options
 
