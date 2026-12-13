@@ -23,7 +23,7 @@ export function toContainToken(
 
 	return {
 		pass,
-		message: () => {
+		message: (): string => {
 			const formattedTypes = desiredTypes.map((type) => `'${type}'`).join(" or ")
 			return `expected tokens ${this.isNot ? "not " : ""}to contain ${formattedTypes}`
 		},
