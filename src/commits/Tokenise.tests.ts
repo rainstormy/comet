@@ -1125,6 +1125,89 @@ describe.each`
 )
 
 describe.each`
+	subject                  | body
+	${"Document the cheese"} | ${"The brie is handled with care.\nNote: the cheddar is on a different shelf."}
+	${"Tidy the lighthouse"} | ${"The lamp was dusted.\nWarning: the stairs remain steep.\nExample: climb slowly"}
+	${"Add moth hotel"}      | ${"Rooms are cosy.\n  Example: see `lamp  post` for details\nTODO: add curtains"}
+	${"Rename the pigeon"}   | ${"It answers to Gary now.\nRefs: #12"}
+	${"Close the leaky tap"} | ${"The leak is fixed.\nFixes: #123"}
+	${"Close the dripping"}  | ${"The drip is gone.\nCloses: #456"}
+	${"Rewind the tape"}     | ${"It squeaked.\nBREAKING CHANGE: no tapes"}
+	${"Retire the old tuba"} | ${"It was loud.\nFixes: #1\nCloses: #2\nrefs: 7"}
+`(
+	"when the message body of $body has non-hyphenated trailer-like lines directly after prose",
+	(props: { subject: string; body: string }) => {
+		const crudeCommit = fakeCrudeCommit({ message: `${props.subject}\n${props.body}` })
+
+		it("does not extract any trailerkey tokens in the message body", () => {
+			const commit = tokeniseCommit(crudeCommit, configuration)
+			expect(commit.bodyLines).not.toContainToken("trailerkey")
+		})
+	},
+)
+
+describe.each`
+	subject                  | body                                                         | expectedBodyLines
+	${"Mind the stairs"}     | ${"The rail was waxed.\n\nNote: the rail is slippery."}      | ${[[word("The"), space(3), word("rail", 4), space(8), word("was", 9), space(12), word("waxed", 13), punctuation(".", 18)], [], [trailerkey("Note"), punctuation(":", 4), space(5), word("the", 6), space(9), word("rail", 10), space(14), word("is", 15), space(17), word("slippery", 18), punctuation(".", 26)]]}
+	${"Rename the pigeon"}   | ${"It answers to Gary now.\n\nRefs: #12"}                    | ${[[word("It"), space(2), word("answers", 3), space(10), word("to", 11), space(13), word("Gary", 14), space(18), word("now", 19), punctuation(".", 22)], [], [trailerkey("Refs"), punctuation(":", 4), space(5), punctuation("#", 6), word("12", 7)]]}
+	${"Close the leaky tap"} | ${"The leak is fixed.\n\nFixes: #123"}                       | ${[[word("The"), space(3), word("leak", 4), space(8), word("is", 9), space(11), word("fixed", 12), punctuation(".", 17)], [], [trailerkey("Fixes"), punctuation(":", 5), space(6), punctuation("#", 7), word("123", 8)]]}
+	${"Close the dripping"}  | ${"The drip is gone.\n\nCloses: #456"}                       | ${[[word("The"), space(3), word("drip", 4), space(8), word("is", 9), space(11), word("gone", 12), punctuation(".", 16)], [], [trailerkey("Closes"), punctuation(":", 6), space(7), punctuation("#", 8), word("456", 9)]]}
+	${"Retire the old tuba"} | ${"The drip is gone.\n\nFixes: #1\nCloses: #2\nRefs: #3"}    | ${[[word("The"), space(3), word("drip", 4), space(8), word("is", 9), space(11), word("gone", 12), punctuation(".", 16)], [], [trailerkey("Fixes"), punctuation(":", 5), space(6), punctuation("#", 7), word("1", 8)], [trailerkey("Closes"), punctuation(":", 6), space(7), punctuation("#", 8), word("2", 9)], [trailerkey("Refs"), punctuation(":", 4), space(5), punctuation("#", 6), word("3", 7)]]}
+	${"Rewind the tape"}     | ${"It squeaked.\n\nNote: loudly\nBREAKING CHANGE: no tapes"} | ${[[word("It"), space(2), word("squeaked", 3), punctuation(".", 11)], [], [trailerkey("Note"), punctuation(":", 4), space(5), word("loudly", 6)], [trailerkey("BREAKING CHANGE"), punctuation(":", 15), space(16), word("no", 17), space(19), word("tapes", 20)]]}
+`(
+	"when the message body of $body has a trailer block that is separated from prose by a blank line",
+	(props: { subject: string; body: string; expectedBodyLines: Array<Tokens> }) => {
+		const crudeCommit = fakeCrudeCommit({ message: `${props.subject}\n${props.body}` })
+
+		it("extracts trailerkey tokens in the message body regardless of the key", () => {
+			expect(props.expectedBodyLines).toContainToken("trailerkey")
+
+			const commit = tokeniseCommit(crudeCommit, configuration)
+			expect(commit.bodyLines).toEqual(props.expectedBodyLines)
+		})
+	},
+)
+
+describe.each`
+	subject                  | body                       | expectedBodyLines
+	${"Close the leaky tap"} | ${"Fixes: #123"}           | ${[[trailerkey("Fixes"), punctuation(":", 5), space(6), punctuation("#", 7), word("123", 8)]]}
+	${"Close the leaky tap"} | ${"\nFixes: #123"}         | ${[[], [trailerkey("Fixes"), punctuation(":", 5), space(6), punctuation("#", 7), word("123", 8)]]}
+	${"Close the dripping"}  | ${"\n\nCloses: #456"}      | ${[[], [], [trailerkey("Closes"), punctuation(":", 6), space(7), punctuation("#", 8), word("456", 9)]]}
+	${"Rename the pigeon"}   | ${"\nRefs: #12"}           | ${[[], [trailerkey("Refs"), punctuation(":", 4), space(5), punctuation("#", 6), word("12", 7)]]}
+	${"Retire the old tuba"} | ${"Fixes: #1\nCloses: #2"} | ${[[trailerkey("Fixes"), punctuation(":", 5), space(6), punctuation("#", 7), word("1", 8)], [trailerkey("Closes"), punctuation(":", 6), space(7), punctuation("#", 8), word("2", 9)]]}
+`(
+	"when the message body of $body consists of non-hyphenated trailers only, without any ordinary text",
+	(props: { subject: string; body: string; expectedBodyLines: Array<Tokens> }) => {
+		const crudeCommit = fakeCrudeCommit({ message: `${props.subject}\n${props.body}` })
+
+		it("extracts trailerkey tokens in the message body", () => {
+			expect(props.expectedBodyLines).toContainToken("trailerkey")
+
+			const commit = tokeniseCommit(crudeCommit, configuration)
+			expect(commit.bodyLines).toEqual(props.expectedBodyLines)
+		})
+	},
+)
+
+describe.each`
+	subject                  | body                                                  | expectedBodyLines
+	${"Close the leaky tap"} | ${"The leak is fixed.\nFixes: #1\nReviewed-by: Gary"} | ${[[word("The"), space(3), word("leak", 4), space(8), word("is", 9), space(11), word("fixed", 12), punctuation(".", 17)], [trailerkey("Fixes"), punctuation(":", 5), space(6), punctuation("#", 7), word("1", 8)], [trailerkey("Reviewed-by"), punctuation(":", 11), space(12), word("Gary", 13)]]}
+	${"Close the dripping"}  | ${"The drip is gone.\nReviewed-by: Gary\nCloses: #2"} | ${[[word("The"), space(3), word("drip", 4), space(8), word("is", 9), space(11), word("gone", 12), punctuation(".", 16)], [trailerkey("Reviewed-by"), punctuation(":", 11), space(12), word("Gary", 13)], [trailerkey("Closes"), punctuation(":", 6), space(7), punctuation("#", 8), word("2", 9)]]}
+`(
+	"when the message body of $body has a trailer block with a hyphenated key directly after prose",
+	(props: { subject: string; body: string; expectedBodyLines: Array<Tokens> }) => {
+		const crudeCommit = fakeCrudeCommit({ message: `${props.subject}\n${props.body}` })
+
+		it("extracts trailerkey tokens for all trailers in the block", () => {
+			expect(props.expectedBodyLines).toContainToken("trailerkey")
+
+			const commit = tokeniseCommit(crudeCommit, configuration)
+			expect(commit.bodyLines).toEqual(props.expectedBodyLines)
+		})
+	},
+)
+
+describe.each`
 	subject
 	${"Refs: This looked official for a moment."}
 	${"Signed-off-by: April O'Neil <april.oneil@fastforward.com>"}
