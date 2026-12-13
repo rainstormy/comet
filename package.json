@@ -52,7 +52,7 @@
 		},
 		"runtime": {
 			"name": "node",
-			"version": "24.22.2",
+			"version": "24.24.0",
 			"onFail": "download"
 		}
 	}
