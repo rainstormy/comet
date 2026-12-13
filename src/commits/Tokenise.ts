@@ -186,11 +186,17 @@ export function tokeniseBodyLines(
 }
 
 function getFirstTrailerLineNumber(crudeBodyLines: Array<string>): number {
+	let hasHyphenatedKey = false
+
 	for (let i = crudeBodyLines.length - 1; i >= 0; i -= 1) {
 		const line = crudeBodyLines[i] ?? ""
+		const key = TRAILERKEY_REGEX.exec(line)?.groups?.trailerkey ?? null
 
-		if (line.trim() !== "" && !TRAILERKEY_REGEX.test(line)) {
-			return i + 1
+		if (key !== null) {
+			hasHyphenatedKey ||= key.includes("-")
+		} else if (line.trim() !== "") {
+			const isSeparatedByBlankLine = (crudeBodyLines[i + 1] ?? "").trim() === ""
+			return isSeparatedByBlankLine || hasHyphenatedKey ? i + 1 : crudeBodyLines.length
 		}
 	}
 

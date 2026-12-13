@@ -110,6 +110,7 @@ describe.each`
 	${"review the migration\n\nReview GH-291 before the migration ships and leave the audit trail clear"}                                                                                                                                                                                                                                    | ${[{ lineNumber: 1, range: [26, 72] }]}                                                                         | ${[{ lineNumber: 1, range: [56, 72] }]}
 	${"Review the release\n\nRead https://github.com/rainstormy/comet/pull/42 before lunch while robots nap beside the sleepy console\nShort note.\n\n```text\nThis fenced code line is intentionally long but remains outside the prose limit.\n```"}                                                                                       | ${[{ lineNumber: 1, range: [63, 104] }]}                                                                        | ${[{ lineNumber: 1, range: [93, 104] }]}
 	${"Trace the handoff\n\nRead https://github.com/rainstormy/comet/pull/42 before lunch while robots nap beside the sleepy console\nReach mailto:maintainers@comet-lab.test before the deployment ceremony begins at noon\nShort note.\n\n```text\nThis fenced code line is intentionally long but remains outside the prose limit.\n```"} | ${[{ lineNumber: 1, range: [63, 104] }, { lineNumber: 2, range: [53, 85] }]}                                    | ${[{ lineNumber: 1, range: [93, 104] }, { lineNumber: 2, range: [83, 85] }]}
+	${"Tidy the shelf\n\nThe books are sorted.\nNote: the cookbooks are still sorted by smell and colour of the covers."}                                                                                                                                                                                                                    | ${[{ lineNumber: 1, range: [20, 21] }, { lineNumber: 2, range: [20, 71] }]}                                     | ${[{ lineNumber: 2, range: [50, 71] }]}
 `(
 	"when the commit message of $message contains body lines that exceed 50 characters, but not 72 characters",
 	(props: {
@@ -225,7 +226,7 @@ describe.each`
 	${"Record the repair command\n\nBefore the patch.\n\n```shell\ninstall --exact @elements/hydrogen@1.0.0 @elements/nitrogen@2.5.0 @elements/oxygen@2.6.0\n```\n\nAfter the patch."}
 	${"Record the release review\n\nThe note stays calm.\nReviewed-by: April O'Neil <april.oneil@fastforward.com>"}
 	${"Prepare the archive\n\nShort context.\nCo-authored-by: Everloving Easter Bunny <everloving.easter.bunny@example.com>\nSigned-off-by: Hamato Yoshi <hamato@nycsewers.com>"}
-	${"Document the migration\n\nKeep this brief.\nBREAKING CHANGE: The old seating chart has retired after years of squeaking."}
+	${"Document the migration\n\nKeep this brief.\n\nBREAKING CHANGE: The old seating chart has retired after years of squeaking."}
 `(
 	"when the commit message of $message contains body lines that do not exceed 20 characters",
 	(props: { message: string }) => {
