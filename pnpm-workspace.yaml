@@ -8,16 +8,16 @@
 catalog:
   # Predefined configurations for Oxfmt, Oxlint, and TypeScript.
   # https://github.com/rainstormy/presets-web
-  '@rainstormy/presets-web': 1.0.0-rc.4
+  '@rainstormy/presets-web': 1.0.0
 
   # Type definitions for the Node.js standard library.
   # https://nodejs.org/docs/latest/api
   # https://github.com/DefinitelyTyped/DefinitelyTyped/tree/master/types/node
-  '@types/node': 24.19.2
+  '@types/node': 24.19.5
 
   # This Valibot plugin generates JSON schemas from Valibot schemas.
   # https://valibot.dev/guides/json-schema
-  '@valibot/to-json-schema': 1.8.0
+  '@valibot/to-json-schema': 1.8.1
 
   # Ansis formats console output.
   # https://github.com/webdiscus/ansis
@@ -25,7 +25,7 @@ catalog:
 
   # Lefthook is a Git hooks manager.
   # https://lefthook.dev
-  lefthook: 2.2.4
+  lefthook: 2.3.2
 
   # publint is a linter of npm package manifests.
   # https://publint.dev/docs
@@ -41,12 +41,12 @@ catalog:
 
   # Valibot provides type-safe data validation.
   # https://valibot.dev
-  valibot: 1.5.0
+  valibot: 1.6.0
 
   # Vite+ is a unified toolchain and task runner for Oxfmt (an opinionated code formatter), Oxlint (a TypeScript linter), tsdown (a bundler), Vite, and Vitest.
   # It is also a version manager of Node.js and pnpm.
   # https://viteplus.dev
-  vite-plus: 1.8.0
+  vite-plus: 1.10.0
 
 # Let some packages bypass the minimum release age requirement to allow urgent security upgrades to be installed despite being less than 3 days old.
 minimumReleaseAgeExclude: []
