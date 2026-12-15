@@ -9,10 +9,15 @@ import {
 import type { JsonValue } from "#types/JsonValue.ts"
 import { assertNotNullish } from "#utilities/Assertions.ts"
 import { deepEquals } from "#utilities/Comparisons.ts"
+import { delay } from "#utilities/Promises.ts"
 
 const responsesByUrl = new Map<
 	`${HttpMethod} ${string}`,
-	Array<{ request: Omit<RequestOptions, "method">; response: Response | Error }>
+	Array<{
+		request: Omit<RequestOptions, "method">
+		delayMillis: number
+		response: Response | Error
+	}>
 >()
 
 export function mockFetch(): void {
@@ -20,8 +25,17 @@ export function mockFetch(): void {
 		responsesByUrl.clear()
 		vi.stubGlobal(
 			"fetch",
-			async (url: string, options?: RequestOptions): ReturnType<typeof fetch> =>
-				getResponseByUrl(url, options),
+			async (url: string, options?: RequestOptions): ReturnType<typeof fetch> => {
+				const { response, delayMillis } = getResponseByUrl(url, options)
+
+				if (delayMillis > 0) {
+					await delay(delayMillis)
+				}
+				if (response instanceof Error) {
+					throw response
+				}
+				return response
+			},
 		)
 	})
 }
@@ -31,9 +45,14 @@ type RequestOptions = {
 	method?: HttpMethod
 }
 
-const indent = "  "
+type ResponseOptions = {
+	response: Response | Error
+	delayMillis: number
+}
 
-function getResponseByUrl(url: string, options: RequestOptions = {}): Response {
+const INDENT = "  "
+
+function getResponseByUrl(url: string, options: RequestOptions = {}): ResponseOptions {
 	const { headers: actualHeaders, method: actualMethod = "GET" } = options
 
 	const potentialResponses =
@@ -48,18 +67,14 @@ function getResponseByUrl(url: string, options: RequestOptions = {}): Response {
 	}
 
 	const matchingResponse =
-		potentialResponses.find(({ request }) => deepEquals(actualHeaders, request.headers))
-			?.response ?? null
+		potentialResponses.find(({ request }) => deepEquals(actualHeaders, request.headers)) ?? null
 
 	if (matchingResponse !== null) {
-		if (matchingResponse instanceof Error) {
-			throw matchingResponse
-		}
 		return matchingResponse
 	}
 
 	throw new Error(
-		`Unexpected headers in ${actualMethod} request to ${url}:\n${indent}${JSON.stringify(actualHeaders)}\n\nExpected headers in the scope of this test case:\n${getExpectedRequestHeaders(potentialResponses)}\n\n`,
+		`Unexpected headers in ${actualMethod} request to ${url}:\n${INDENT}${JSON.stringify(actualHeaders)}\n\nExpected headers in the scope of this test case:\n${getExpectedRequestHeaders(potentialResponses)}\n\n`,
 	)
 }
 
@@ -69,7 +84,7 @@ function trimQueryString(url: string): string {
 }
 
 function getExpectedRequests(): string {
-	return [...responsesByUrl.keys()].map((key) => `${indent}${key}`).join("\n")
+	return [...responsesByUrl.keys()].map((key) => `${INDENT}${key}`).join("\n")
 }
 
 function getExpectedRequestHeaders(
@@ -78,7 +93,7 @@ function getExpectedRequestHeaders(
 	}>,
 ): string {
 	return expectedRequests
-		.map(({ request }) => `${indent}${JSON.stringify(request.headers)}`)
+		.map(({ request }) => `${INDENT}${JSON.stringify(request.headers)}`)
 		.join("\n")
 }
 
@@ -91,6 +106,23 @@ export function mockFetchableJsonResource(
 		body: JsonValue
 		statusCode?: HttpStatusCode
 		headers?: Record<string, string>
+		delayMillis?: number
+	},
+): void {
+	const { body, ...rest } = response
+	mockFetchableTextResource(request, { ...rest, text: JSON.stringify(body) })
+}
+
+export function mockFetchableTextResource(
+	request: {
+		url: string
+		headers?: Record<string, string>
+	},
+	response: {
+		text: string
+		statusCode?: HttpStatusCode
+		headers?: Record<string, string>
+		delayMillis?: number
 	},
 ): void {
 	const method = "GET"
@@ -98,7 +130,12 @@ export function mockFetchableJsonResource(
 
 	const key = `${method} ${url}` as const
 
-	const { body: responseBody, statusCode = HTTP_200_OK, headers: responseHeaders = {} } = response
+	const {
+		text: responseText,
+		statusCode = HTTP_200_OK,
+		headers: responseHeaders = {},
+		delayMillis = 0,
+	} = response
 
 	if (!responsesByUrl.has(key)) {
 		responsesByUrl.set(key, [])
@@ -107,12 +144,11 @@ export function mockFetchableJsonResource(
 	const existingResponses = responsesByUrl.get(key)
 	assertNotNullish(existingResponses)
 
-	const responseJsonString = JSON.stringify(responseBody)
-
 	existingResponses.push({
 		request: {
 			headers: toLowercaseHeaderNames(request.headers),
 		},
+		delayMillis,
 		response: {
 			url,
 			ok: statusCode < HTTP_301_MOVED_PERMANENTLY,
@@ -122,13 +158,13 @@ export function mockFetchableJsonResource(
 			type: "basic",
 			headers: new Headers({
 				"content-type": "application/json",
-				"content-length": `${responseJsonString.length}`,
+				"content-length": `${responseText.length}`,
 				...toLowercaseHeaderNames(responseHeaders),
 			}),
 			body: null,
 			bodyUsed: false,
-			json: async () => responseBody,
-			text: async () => responseJsonString,
+			json: async (): Promise<unknown> => JSON.parse(responseText),
+			text: async () => responseText,
 			arrayBuffer: () => {
 				throw new Error("Not implemented")
 			},
@@ -171,6 +207,7 @@ export function mockFetchError(
 		request: {
 			headers: toLowercaseHeaderNames(request.headers),
 		},
+		delayMillis: 0,
 		response: error,
 	})
 }
