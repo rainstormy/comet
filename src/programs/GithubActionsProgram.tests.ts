@@ -1,7 +1,8 @@
 import { bold, gray as grey, red } from "ansis"
 import { beforeEach, describe, expect, it } from "vitest"
-import { fakeCrudeCommit } from "#commits/CrudeCommit.fakes.ts"
+import { fakeCrudeCommit, fakeCrudeCommits } from "#commits/CrudeCommit.fakes.ts"
 import { mockGithubPullRequestCrudeCommits } from "#commits/github/GetGithubPullRequestCrudeCommits.fakes.ts"
+import type { JsonConfigurationDto } from "#configurations/json/dtos/JsonConfigurationDto.ts"
 import { githubActionsProgram } from "#programs/GithubActionsProgram.ts"
 import { ruleLink } from "#rules/reports/RuleLink.ts"
 import { fakeCommitSha } from "#types/CommitSha.fakes.ts"
@@ -2273,6 +2274,48 @@ describe("when the configuration has 3 issues", () => {
 	it("prints all configuration issues in a single warning", () => {
 		expect(printGithubActionsWarning).toHaveBeenCalledExactlyOnceWith(
 			`${bold`3 issues detected in the Comet configuration:`}\n- 'conventionalCommits' in 'tokens' should be defined when 'useConventionalCommits' is enabled\n- 'whitelist' of 'useImperativeSubjects' contains words that are already recognised as imperative verbs: release\n- 'issueLinks' in 'tokens' should be defined when 'useIssueLinks' is enabled\n`,
+		)
+		expect(printMessage).not.toHaveBeenCalled()
+		expect(printGithubActionsError).not.toHaveBeenCalled()
+	})
+})
+
+describe("when there are 249 commits", () => {
+	beforeEach(async () => {
+		mockJsonFile<JsonConfigurationDto>("comet.json", {
+			rules: {
+				noExcessiveCommitsPerBranch: "off", // Disabled to avoid a rule violation after 10 commits that would be irrelevant in this test case.
+			},
+		})
+		mockGithubPullRequestCrudeCommits(fakeCrudeCommits(249))
+		await githubActionsProgram()
+	})
+
+	it("remains silent", () => {
+		expect(printMessage).not.toHaveBeenCalled()
+		expect(printGithubActionsError).not.toHaveBeenCalled()
+		expect(printGithubActionsWarning).not.toHaveBeenCalled()
+	})
+})
+
+describe.each`
+	count
+	${250}
+	${251}
+`("when there are $count commits", (props: { count: number }) => {
+	beforeEach(async () => {
+		mockJsonFile<JsonConfigurationDto>("comet.json", {
+			rules: {
+				noExcessiveCommitsPerBranch: "off", // Disabled to avoid a rule violation after 10 commits that would be irrelevant in this test case.
+			},
+		})
+		mockGithubPullRequestCrudeCommits(fakeCrudeCommits(props.count))
+		await githubActionsProgram()
+	})
+
+	it("prints a warning about the GitHub REST API limit", () => {
+		expect(printGithubActionsWarning).toHaveBeenCalledExactlyOnceWith(
+			"Only the first 250 commits of the pull request were checked. This is a GitHub REST API limit.",
 		)
 		expect(printMessage).not.toHaveBeenCalled()
 		expect(printGithubActionsError).not.toHaveBeenCalled()

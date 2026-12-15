@@ -1,5 +1,6 @@
 import type { CrudeCommit } from "#commits/CrudeCommit.ts"
 import { fakeCommitSha } from "#types/CommitSha.fakes.ts"
+import { type Vector, vectorOf } from "#types/Vector.ts"
 
 export type CrudeCommitTemplate = Partial<CrudeCommit>
 
@@ -22,4 +23,12 @@ jQkODBmOWFlNmNlOTU4GU=
 		],
 		...overrides,
 	}
+}
+
+export function fakeCrudeCommits<Count extends number>(count: Count): Vector<CrudeCommit, Count> {
+	return vectorOf(count, (index) =>
+		fakeCrudeCommit({
+			message: `Commit ${index + 1}\n\nMore lines of text.`,
+		}),
+	)
 }
