@@ -8,6 +8,9 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0), 
 ### Changed
 - Require trailers after ordinary text to be preceded by a blank line unless the keys are hyphenated such as `Co-authored-by:` or `Signed-off-by:`.
 
+### Fixed
+- Report malformed GitHub REST API responses as errors instead of crashing.
+
 ## [2.1.5] - 2026-12-12
 ### Changed
 - `useAuthorEmailPatterns`, `useAuthorNamePatterns`, `useCommitterEmailPatterns`, `useCommitterNamePatterns`: Report invalid regular expressions as configuration errors.

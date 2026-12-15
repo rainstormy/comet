@@ -2,8 +2,15 @@ import type { JsonValue } from "#types/JsonValue.ts"
 import { isNotNullish, splitToChunks } from "#utilities/Arrays.ts"
 import type { GithubUrlString } from "#utilities/github/api/GithubUrlString.ts"
 import { githubEnv } from "#utilities/github/env/GithubEnv.ts"
-import { mockFetchError, mockFetchableJsonResource } from "#utilities/http/Fetch.fakes.ts"
+import {
+	mockFetchError,
+	mockFetchableJsonResource,
+	mockFetchableTextResource,
+} from "#utilities/http/Fetch.fakes.ts"
 
+/**
+ * Mocks a paginated resource.
+ */
 export function mockGithubResourceDto(
 	url: `${GithubUrlString}/${string}`,
 	items: Array<JsonValue>,
@@ -43,6 +50,33 @@ export function mockGithubResourceDto(
 			},
 		)
 	}
+}
+
+/**
+ * Mocks a paginated resource with a malformed page 1 and a well-formed, but delayed, page 2.
+ */
+export function mockMalformedGithubResourceDto(
+	url: `${GithubUrlString}/${string}`,
+	props: { firstPage: { text: string } },
+): void {
+	const pageSize = 1
+	const pageCount = 2
+
+	mockFetchableTextResource(
+		{ url, headers: expectedRequestHeaders() },
+		{
+			text: props.firstPage.text,
+			headers: { link: linkHeader({ url, pageSize, pageNumber: 1, pageCount }) },
+		},
+	)
+	mockFetchableJsonResource(
+		{ url: `${url}?per_page=${pageSize}&page=2`, headers: expectedRequestHeaders() },
+		{
+			body: [],
+			headers: { link: linkHeader({ url, pageSize, pageNumber: 2, pageCount }) },
+			delayMillis: 10,
+		},
+	)
 }
 
 function linkHeader(props: {

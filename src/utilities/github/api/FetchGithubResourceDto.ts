@@ -17,7 +17,7 @@ export async function fetchGithubResourceDto<Schema extends v.GenericSchema>(
 	const env = githubEnv()
 
 	const arraySchema = v.array(schema)
-	const deferredCheckedPages: Array<Promise<Array<v.InferOutput<Schema>>>> = []
+	const checkedPages: Array<Array<v.InferOutput<Schema>>> = []
 
 	let nextResourceUrl: string | null = resourceUrl
 
@@ -31,7 +31,8 @@ export async function fetchGithubResourceDto<Schema extends v.GenericSchema>(
 			)
 		}
 
-		deferredCheckedPages.push(response.json().then((data: unknown) => v.parse(arraySchema, data)))
+		// oxlint-disable-next-line eslint/no-await-in-loop -- Await each page sequentially to ensure that a rejection never goes unhandled while the next page is being fetched.
+		checkedPages.push(await parseGithubResponse(response, nextResourceUrl, arraySchema))
 
 		const link = response.headers.get("link")
 		const nextPageMatch = link !== null ? nextPageRegex.exec(link) : null
@@ -39,8 +40,23 @@ export async function fetchGithubResourceDto<Schema extends v.GenericSchema>(
 		nextResourceUrl = nextPageMatch?.groups?.nextResourceUrl ?? null
 	}
 
-	const checkedPages = await Promise.all(deferredCheckedPages)
 	return checkedPages.flat()
+}
+
+async function parseGithubResponse<Schema extends v.GenericSchema>(
+	response: Response,
+	url: string,
+	schema: Schema,
+): Promise<v.InferOutput<Schema>> {
+	try {
+		const data: unknown = await response.json()
+		return v.parse(schema, data)
+	} catch (error) {
+		assertError(error)
+		throw new Error(`Failed to parse the response from '${url}': ${error.message}`, {
+			cause: error,
+		})
+	}
 }
 
 async function fetchGithubResource(url: string, secretToken: string): Promise<Response> {
