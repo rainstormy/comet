@@ -17,8 +17,8 @@ describe("when the first of two pages does not match the schema and the second p
 	})
 
 	it("raises an error", async () => {
-		await expect(fetchGithubResourceDto(resourceUrl, schema)).rejects.toThrow(
-			`Failed to parse the response from '${resourceUrl}'`,
+		await expect(fetchGithubResourceDto(schema, resourceUrl, { pageSize: 100 })).rejects.toThrow(
+			`Failed to parse the response from '${resourceUrl}?per_page=100'`,
 		)
 	})
 })
@@ -29,8 +29,8 @@ describe("when the first of two pages has an invalid JSON body and the second pa
 	})
 
 	it("raises an error", async () => {
-		await expect(fetchGithubResourceDto(resourceUrl, schema)).rejects.toThrow(
-			`Failed to parse the response from '${resourceUrl}'`,
+		await expect(fetchGithubResourceDto(schema, resourceUrl, { pageSize: 100 })).rejects.toThrow(
+			`Failed to parse the response from '${resourceUrl}?per_page=100'`,
 		)
 	})
 })

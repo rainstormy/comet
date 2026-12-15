@@ -135,7 +135,7 @@ describe("when the pull request does not exist", () => {
 
 	it("prints the error message returned by the GitHub REST API", () => {
 		expect(printGithubActionsError).toHaveBeenCalledExactlyOnceWith(
-			`Failed to fetch '${resourceUrl}': 404 Not Found`,
+			`Failed to fetch '${resourceUrl}?per_page=100': 404 Not Found`,
 		)
 	})
 })
@@ -156,7 +156,7 @@ describe("when a network error occurs while fetching data from the GitHub REST A
 
 	it("prints an error message that describes the network error and the URL", () => {
 		expect(printGithubActionsError).toHaveBeenCalledExactlyOnceWith(
-			`Failed to fetch '${resourceUrl}': fetch failed`,
+			`Failed to fetch '${resourceUrl}?per_page=100': fetch failed`,
 		)
 	})
 })

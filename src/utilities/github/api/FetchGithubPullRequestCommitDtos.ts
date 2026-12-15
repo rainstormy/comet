@@ -14,7 +14,8 @@ export async function fetchGithubPullRequestCommitDtos(
 	const env = githubEnv()
 
 	return fetchGithubResourceDto(
-		`${env.apiBaseUrl}/pulls/${pullRequestNumber}/commits`,
 		githubCommitDto(),
+		`${env.apiBaseUrl}/pulls/${pullRequestNumber}/commits`,
+		{ pageSize: 100 },
 	)
 }

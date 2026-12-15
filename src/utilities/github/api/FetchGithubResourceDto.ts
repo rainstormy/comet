@@ -3,6 +3,13 @@ import { assertError } from "#utilities/Assertions.ts"
 import type { GithubUrlString } from "#utilities/github/api/GithubUrlString.ts"
 import { githubEnv } from "#utilities/github/env/GithubEnv.ts"
 
+export type GithubQueryParams = Partial<{
+	/**
+	 * The number of items per page (`per_page`). The GitHub REST API allows at most 100.
+	 */
+	pageSize: number
+}>
+
 const nextPageRegex = /<(?<nextResourceUrl>\S*)>; rel="next"/iu
 
 /**
@@ -11,15 +18,18 @@ const nextPageRegex = /<(?<nextResourceUrl>\S*)>; rel="next"/iu
  * @see https://docs.github.com/en/rest/using-the-rest-api/using-pagination-in-the-rest-api?apiVersion=2026-03-10#example-creating-a-pagination-method
  */
 export async function fetchGithubResourceDto<Schema extends v.GenericSchema>(
-	resourceUrl: `${GithubUrlString}/${string}`,
 	schema: Schema,
+	resourceUrl: `${GithubUrlString}/${string}`,
+	queryParams: GithubQueryParams = {},
 ): Promise<Array<v.InferOutput<Schema>>> {
 	const env = githubEnv()
+	const pageSize = queryParams.pageSize ?? 0
 
 	const arraySchema = v.array(schema)
 	const checkedPages: Array<Array<v.InferOutput<Schema>>> = []
 
-	let nextResourceUrl: string | null = resourceUrl
+	let nextResourceUrl: string | null =
+		pageSize > 0 ? `${resourceUrl}?per_page=${pageSize}` : resourceUrl
 
 	while (nextResourceUrl !== null) {
 		// oxlint-disable-next-line eslint/no-await-in-loop -- The paginated API makes each loop iteration depend on the result of the previous iteration.

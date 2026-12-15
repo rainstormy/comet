@@ -16,11 +16,11 @@ export function mockGithubResourceDto(
 	items: Array<JsonValue>,
 	options: { pageSize?: number } = {},
 ): void {
-	const { pageSize = 30 } = options
+	const { pageSize = 100 } = options
 
 	if (items.length === 0) {
 		mockFetchableJsonResource(
-			{ url, headers: expectedRequestHeaders() },
+			{ url: `${url}?per_page=100`, headers: expectedRequestHeaders() },
 			{
 				body: [],
 				headers: {
@@ -39,7 +39,10 @@ export function mockGithubResourceDto(
 
 		mockFetchableJsonResource(
 			{
-				url: pageNumber === 1 ? url : `${url}?per_page=${pageSize}&page=${pageNumber}`,
+				url:
+					pageNumber === 1
+						? `${url}?per_page=100`
+						: `${url}?per_page=${pageSize}&page=${pageNumber}`,
 				headers: expectedRequestHeaders(),
 			},
 			{
@@ -63,7 +66,7 @@ export function mockMalformedGithubResourceDto(
 	const pageCount = 2
 
 	mockFetchableTextResource(
-		{ url, headers: expectedRequestHeaders() },
+		{ url: `${url}?per_page=100`, headers: expectedRequestHeaders() },
 		{
 			text: props.firstPage.text,
 			headers: { link: linkHeader({ url, pageSize, pageNumber: 1, pageCount }) },
@@ -106,7 +109,7 @@ export function mockNonexistingGithubResourceDto(
 	},
 ): void {
 	mockFetchableJsonResource(
-		{ url, headers: expectedRequestHeaders() },
+		{ url: `${url}?per_page=100`, headers: expectedRequestHeaders() },
 		{
 			body: {
 				message: "Not Found",
@@ -119,7 +122,10 @@ export function mockNonexistingGithubResourceDto(
 }
 
 export function mockSabotagedGithubResourceDto(url: `${GithubUrlString}/${string}`): void {
-	mockFetchError({ url, headers: expectedRequestHeaders() }, new TypeError("fetch failed"))
+	mockFetchError(
+		{ url: `${url}?per_page=100`, headers: expectedRequestHeaders() },
+		new TypeError("fetch failed"),
+	)
 }
 
 function expectedRequestHeaders(): Record<string, string> {

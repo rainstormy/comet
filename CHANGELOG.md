@@ -7,6 +7,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0), 
 ## [Unreleased]
 ### Changed
 - Require trailers after ordinary text to be preceded by a blank line unless the keys are hyphenated such as `Co-authored-by:` or `Signed-off-by:`.
+- Increase the page size of GitHub REST API requests from 30 commits to 100 commits per page.
 
 ### Fixed
 - Report malformed GitHub REST API responses as errors instead of crashing.
