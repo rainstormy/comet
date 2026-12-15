@@ -743,7 +743,7 @@ describe.each`
 
 		it("throws an error", async () => {
 			await expect(getGithubPullRequestCrudeCommits()).rejects.toThrow(
-				`Failed to fetch '${resourceUrl}': 404 Not Found`,
+				`Failed to fetch '${resourceUrl}?per_page=100': 404 Not Found`,
 			)
 		})
 	},
@@ -759,7 +759,7 @@ describe("when a network error occurs", () => {
 
 	it("throws an error", async () => {
 		await expect(getGithubPullRequestCrudeCommits()).rejects.toThrow(
-			`Failed to fetch '${resourceUrl}': fetch failed`,
+			`Failed to fetch '${resourceUrl}?per_page=100': fetch failed`,
 		)
 	})
 })
