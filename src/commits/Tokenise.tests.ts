@@ -1008,6 +1008,37 @@ describe.each`
 )
 
 describe.each`
+	subject                                           | body                                                                              | expectedBodyLines
+	${"Open a triple fence and wander off"}           | ${"```\nthe fence never ends\nRefs: #12"}                                         | ${[[codeblock("```")], [codeblock("the fence never ends")], [codeblock("Refs: #12")]]}
+	${"Keep blank lines inside a dangling fence"}     | ${"Heads up.\n```\nline one\n\nline three"}                                       | ${[[word("Heads"), space(5), word("up", 6), punctuation(".", 8)], [codeblock("```")], [codeblock("line one")], [codeblock("")], [codeblock("line three")]]}
+	${"Never finish the quadruple fence"}             | ${"````markdown\nStill writing the docs\nReviewed-by: Lab Rat <rat@example.com>"} | ${[[codeblock("````markdown")], [codeblock("Still writing the docs")], [codeblock("Reviewed-by: Lab Rat <rat@example.com>")]]}
+	${"triple fences cannot close a quadruple fence"} | ${"````\n```\ninner\n```\nSigned-off-by: Sensei <sensei@ninja-academy.com>"}      | ${[[codeblock("````")], [codeblock("```")], [codeblock("inner")], [codeblock("```")], [codeblock("Signed-off-by: Sensei <sensei@ninja-academy.com>")]]}
+	${"five backticks do not close four"}             | ${"````\ncode\n`````\nstill code"}                                                | ${[[codeblock("````")], [codeblock("code")], [codeblock("`````")], [codeblock("still code")]]}
+	${"trailing space spoils the closing fence"}      | ${"```ts\nconst a = 1\n``` \nafter the fence"}                                    | ${[[codeblock("```ts")], [codeblock("const a = 1")], [codeblock("``` ")], [codeblock("after the fence")]]}
+	${"indented closing fences are ignored"}          | ${"```\nconst b = 2\n ```\nafter the fence"}                                      | ${[[codeblock("```")], [codeblock("const b = 2")], [codeblock(" ```")], [codeblock("after the fence")]]}
+	${"A closing fence with a language is an opener"} | ${"```\nconst c = 3\n```ts\nafter the fence"}                                     | ${[[codeblock("```")], [codeblock("const c = 3")], [codeblock("```ts")], [codeblock("after the fence")]]}
+	${"Second triple fence is left open"}             | ${"```\nfirst\n```\nBetween.\n```sh\nsecond never closes"}                        | ${[[codeblock("```")], [codeblock("first")], [codeblock("```")], [word("Between"), punctuation(".", 7)], [codeblock("```sh")], [codeblock("second never closes")]]}
+	${"second quadruple fence is left open"}          | ${"````\nfirst\n````\nBetween.\n````\nsecond never closes"}                       | ${[[codeblock("````")], [codeblock("first")], [codeblock("````")], [word("Between"), punctuation(".", 7)], [codeblock("````")], [codeblock("second never closes")]]}
+`(
+	"when the message body of $body contains an unclosed fenced code block",
+	(props: { subject: string; body: string; expectedBodyLines: Array<Tokens> }) => {
+		const crudeCommit = fakeCrudeCommit({ message: `${props.subject}\n${props.body}` })
+
+		it("does not extract any codeblock tokens in the subject", () => {
+			const commit = tokeniseCommit(crudeCommit, configuration)
+			expect(commit.subject).not.toContainToken("codeblock")
+		})
+
+		it("extracts codeblock tokens from the opening fence to the end of the message body", () => {
+			expect(props.expectedBodyLines).toContainToken("codeblock")
+
+			const commit = tokeniseCommit(crudeCommit, configuration)
+			expect(commit.bodyLines).toEqual(props.expectedBodyLines)
+		})
+	},
+)
+
+describe.each`
 	subject                                       | body
 	${"indented triple fences"}                   | ${"  ```ts\nconst outside = true\n ```"}
 	${"indented quadruple fences"}                | ${" ````markdown\n ```shell\npnpm add pretend-package\n ````"}
