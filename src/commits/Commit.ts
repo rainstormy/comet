@@ -1,13 +1,7 @@
 import type { CrudeCommit } from "#commits/CrudeCommit.ts"
 import type { Tokens } from "#commits/Token.ts"
 import type { TokenConfiguration } from "#commits/TokenConfiguration.ts"
-import {
-	type TokeniserPatterns,
-	conventionalPattern,
-	issueLinkPattern,
-	tokeniseBodyLines,
-	tokeniseSubject,
-} from "#commits/Tokenise.ts"
+import { getTokeniser, tokeniseBodyLines, tokeniseSubject } from "#commits/Tokenise.ts"
 import type { CommitSha } from "#types/CommitSha.ts"
 
 /**
@@ -35,10 +29,7 @@ export function mapCrudeCommitToCommit(
 ): Commit {
 	const [crudeSubject = "", ...crudeBodyLines] = crudeCommit.message.split("\n")
 
-	const patterns: TokeniserPatterns = {
-		conventional: conventionalPattern(configuration),
-		issueLink: issueLinkPattern(configuration),
-	}
+	const tokeniser = getTokeniser(configuration)
 
 	return {
 		sha: crudeCommit.sha,
@@ -50,7 +41,7 @@ export function mapCrudeCommitToCommit(
 		committerEmail: crudeCommit.committerEmail,
 		rawSubject: crudeSubject,
 		rawBodyLines: crudeBodyLines,
-		subject: tokeniseSubject(crudeSubject, patterns),
-		bodyLines: tokeniseBodyLines(crudeBodyLines, patterns),
+		subject: tokeniseSubject(crudeSubject, tokeniser.subjectRegex),
+		bodyLines: tokeniseBodyLines(crudeBodyLines, tokeniser.bodyLineRegex),
 	}
 }

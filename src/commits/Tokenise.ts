@@ -90,12 +90,34 @@ const TRAILERLINE_REGEX = new RegExp(
 	"gu",
 )
 
-export type TokeniserPatterns = {
-	conventional: string
-	issueLink: string
+export type Tokeniser = {
+	subjectRegex: RegExp
+	bodyLineRegex: RegExp
 }
 
-export function conventionalPattern(configuration: TokenConfiguration): string {
+const cachedTokenisers = new WeakMap<TokenConfiguration, Tokeniser>()
+
+export function getTokeniser(configuration: TokenConfiguration): Tokeniser {
+	const cachedTokeniser = cachedTokenisers.get(configuration)
+
+	if (cachedTokeniser !== undefined) {
+		return cachedTokeniser
+	}
+
+	const conventional = conventionalPattern(configuration)
+	const issueLink = issueLinkPattern(configuration)
+
+	// oxfmt-ignore
+	const tokeniser: Tokeniser = {
+		subjectRegex: compileRegex([SQUASH, REVERT, conventional, CODE, HYPERLINK, SEMVER, issueLink, WORD, WHITESPACE, PUNCTUATION]),
+		bodyLineRegex: compileRegex([CODE, HYPERLINK, issueLink, WORD, WHITESPACE, PUNCTUATION]),
+	}
+
+	cachedTokenisers.set(configuration, tokeniser)
+	return tokeniser
+}
+
+function conventionalPattern(configuration: TokenConfiguration): string {
 	const types = regexEnum(configuration.conventionalCommits.types)
 
 	if (types === "") {
@@ -108,7 +130,7 @@ export function conventionalPattern(configuration: TokenConfiguration): string {
 	return String.raw`(?<=^(?:\s|${SQUASH_MARKER})*)(?<conventional>(?:${types})(?:\([^()\s]+\))?!?:)`
 }
 
-export function issueLinkPattern(configuration: TokenConfiguration): string {
+function issueLinkPattern(configuration: TokenConfiguration): string {
 	const prefixes = regexEnum(configuration.issueLinks.prefixes)
 	const wildcards = regexEnum(configuration.issueLinks.wildcards)
 
@@ -125,38 +147,15 @@ export function issueLinkPattern(configuration: TokenConfiguration): string {
 	return String.raw`(?<issuelink>${regexUnion([numericIssueLinks, wildcards])})`
 }
 
-export function tokeniseSubject(crudeSubject: string, patterns: TokeniserPatterns): Tokens {
-	const prioritisedPatterns: Array<string> = [
-		SQUASH,
-		REVERT,
-		patterns.conventional,
-		CODE,
-		HYPERLINK,
-		SEMVER,
-		patterns.issueLink,
-		WORD,
-		WHITESPACE,
-		PUNCTUATION,
-	]
-	const regex = new RegExp(regexUnion(prioritisedPatterns, { preserveCapturingGroups: true }), "gu")
+function compileRegex(prioritisedPatterns: Array<string>): RegExp {
+	return new RegExp(regexUnion(prioritisedPatterns, { preserveCapturingGroups: true }), "gu")
+}
 
+export function tokeniseSubject(crudeSubject: string, regex: RegExp): Tokens {
 	return tokenise(crudeSubject, regex)
 }
 
-export function tokeniseBodyLines(
-	crudeBodyLines: Array<string>,
-	patterns: TokeniserPatterns,
-): Array<Tokens> {
-	const prioritisedPatterns: Array<string> = [
-		CODE,
-		HYPERLINK,
-		patterns.issueLink,
-		WORD,
-		WHITESPACE,
-		PUNCTUATION,
-	]
-	const regex = new RegExp(regexUnion(prioritisedPatterns, { preserveCapturingGroups: true }), "gu")
-
+export function tokeniseBodyLines(crudeBodyLines: Array<string>, regex: RegExp): Array<Tokens> {
 	const firstTrailerLineNumber = getFirstTrailerLineNumber(crudeBodyLines)
 
 	const lines: Array<Tokens> = []
