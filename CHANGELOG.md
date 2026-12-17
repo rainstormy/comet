@@ -12,6 +12,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0), 
 
 ### Fixed
 - Report malformed GitHub REST API responses as errors instead of crashing.
+- `useImperativeSubjects`: Accept `allay`, `alkalise`/`alkalize`, `apportion`, `arc`, `axe`, `backlight`, `bandy`, `barrel`, `batten`, `bench`, `bifurcate`, `bike`, `blanket`, `blare`, `blitz`, `blockade`, `blunt`, `bookend`, `bottleneck`, `bracket`, `brainstorm`, `bulldoze`, `cannibalise`/`cannibalize`, `catalogue`, `catalyse`/`catalyze`, `cede`, `checkmate`, `chisel`, `chivvy`, `cinch`, `cleave`, `clobber`, `clump`, `cocoon`, `cocreate`, `coddle`, `codevelop`, `coedit`, `cohost`, `conflate`, `conjoin`, `corral`, `costar`, `cowrite`, `cozen`, `cue`, `damp`, `debilitate`, `debrief`, `decelerate`, `declassify`, `declaw`, `decoy`, `defog`, `demarcate`, `demotivate`, `demount`, `meter`, `overpay`, `overperform`, `overprice`, `overvolt`, `subscript`, `superscript`, `tee`, `teeter`, `telegraph`, `tunnel`, `undercharge`, `underclock`, `underpay`, `underperform`, `underpin`, `underplay`, `underprice`, `undervolt`, `underwhelm`, `underwrite`, `untrace`, `upmix`, `watermark`.
 
 ## [2.1.5] - 2026-12-12
 ### Changed
