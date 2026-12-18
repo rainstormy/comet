@@ -152,48 +152,31 @@ export function* useIssueLinks(
 
 	const position = configuration.options.position
 
-	if (position === "anywhere") {
-		for (const commit of commits) {
-			if (commit.isMergeCommit || commit.subject.some(isToken("issuelink", "revert", "semver"))) {
-				continue
-			}
-
-			const firstToken = commit.subject.find(isNotToken("conventional", "squash", "whitespace"))
-			const firstStart = firstToken?.range[0] ?? tokenRangeEnd(commit.subject)
-
-			yield subjectConcern(rule, commit.sha, { range: [firstStart, firstStart + 1] })
-		}
-
-		return
-	}
-
-	if (position === "prefix") {
-		for (const commit of commits) {
-			if (commit.isMergeCommit || commit.subject.some(isToken("revert", "semver"))) {
-				continue
-			}
-
-			const firstToken = commit.subject.find(isNotToken("conventional", "squash", "whitespace"))
-
-			if (firstToken?.type !== "issuelink") {
-				const firstStart = firstToken?.range[0] ?? tokenRangeEnd(commit.subject)
-				yield subjectConcern(rule, commit.sha, { range: [firstStart, firstStart + 1] })
-			}
-		}
-
-		return
-	}
-
 	for (const commit of commits) {
-		if (commit.isMergeCommit || commit.subject.some(isToken("revert", "semver"))) {
+		const subject = commit.subject
+
+		if (commit.isMergeCommit || subject.some(isToken("revert", "semver"))) {
 			continue
 		}
 
-		const lastToken = commit.subject.findLast(isNotToken("whitespace"))
+		if (position === "anywhere" || position === "prefix") {
+			const firstToken = subject.find(isNotToken("conventional", "squash", "whitespace"))
+			const hasIssueLink =
+				position === "anywhere"
+					? subject.some(isToken("issuelink"))
+					: firstToken?.type === "issuelink"
 
-		if (lastToken?.type !== "issuelink") {
-			const lastEnd = tokenRangeEnd(commit.subject)
-			yield subjectConcern(rule, commit.sha, { range: [lastEnd, lastEnd + 1] })
+			if (!hasIssueLink) {
+				const startIndex = firstToken?.range[0] ?? tokenRangeEnd(subject)
+				yield subjectConcern(rule, commit.sha, { range: [startIndex, startIndex + 1] })
+			}
+		} else {
+			const lastToken = subject.findLast(isNotToken("whitespace"))
+
+			if (lastToken?.type !== "issuelink") {
+				const endIndex = tokenRangeEnd(subject)
+				yield subjectConcern(rule, commit.sha, { range: [endIndex, endIndex + 1] })
+			}
 		}
 	}
 }
