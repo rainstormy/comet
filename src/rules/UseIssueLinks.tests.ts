@@ -325,7 +325,7 @@ describe.each`
 			${enabledPrefix}
 			${enabledSuffix}
 		`(
-			"and the rule is enabled with position $rules.useIssueLinks.position",
+			"and the rule is enabled with position $rules.useIssueLinks.options.position",
 			(configProps: { rules: RulesetConfiguration }) => {
 				const actualConcerns = mapCommitsToConcerns([commit], configProps.rules)
 
@@ -369,7 +369,7 @@ describe.each`
 			${enabledPrefix}
 			${enabledSuffix}
 		`(
-			"and the rule is enabled with position $rules.useIssueLinks.position",
+			"and the rule is enabled with position $rules.useIssueLinks.options.position",
 			(configProps: { rules: RulesetConfiguration }) => {
 				const actualConcerns = mapCommitsToConcerns([commit], configProps.rules)
 
@@ -405,7 +405,7 @@ describe.each`
 			${enabledPrefix}
 			${enabledSuffix}
 		`(
-			"and the rule is enabled with position $rules.useIssueLinks.position",
+			"and the rule is enabled with position $rules.useIssueLinks.options.position",
 			(configProps: { rules: RulesetConfiguration }) => {
 				const actualConcerns = mapCommitsToConcerns([commit], configProps.rules)
 
@@ -508,7 +508,7 @@ describe("when verifying a set of multiple commits and all commits start with an
 		${enabledAnywhere}
 		${enabledPrefix}
 	`(
-		"and the rule is enabled with position $rules.useIssueLinks.position",
+		"and the rule is enabled with position $rules.useIssueLinks.options.position",
 		(configProps: { rules: RulesetConfiguration }) => {
 			const actualConcerns = mapCommitsToConcerns(commits, configProps.rules)
 
@@ -560,7 +560,7 @@ describe("when verifying a set of multiple commits and all commits end with an i
 		${enabledAnywhere}
 		${enabledSuffix}
 	`(
-		"and the rule is enabled with position $rules.useIssueLinks.position",
+		"and the rule is enabled with position $rules.useIssueLinks.options.position",
 		(configProps: { rules: RulesetConfiguration }) => {
 			const actualConcerns = mapCommitsToConcerns(commits, configProps.rules)
 
