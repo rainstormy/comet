@@ -103,6 +103,10 @@ export function tokenRangeEnd(tokens: Tokens): number {
 	return tokens.at(-1)?.range[1] ?? 0
 }
 
+/**
+ * Returns the character range of the part of the given tokens that exceeds the given maximum length,
+ * or null if the tokens fit within the maximum length.
+ */
 export function tokenOverflowRange(tokens: Tokens, maxLength: number): CharacterRange | null {
 	let length = 0
 	let overflowStart: number | null = null
@@ -120,9 +124,7 @@ export function tokenOverflowRange(tokens: Tokens, maxLength: number): Character
 		}
 	}
 
-	return overflowStart !== null && overflowEnd !== overflowStart
-		? [overflowStart, overflowEnd]
-		: null
+	return overflowStart !== null ? [overflowStart, overflowEnd] : null
 }
 
 export function isAlphanumericToken(token: Token): boolean {
