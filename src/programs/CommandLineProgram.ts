@@ -24,6 +24,7 @@ import {
 } from "#utilities/logging/Logger.ts"
 import { deepMerge } from "#utilities/Objects.ts"
 import { PACKAGE_VERSION } from "#utilities/package/Package.ts"
+import type { SemanticVersionString } from "#utilities/SemanticVersion.ts"
 
 export const COMMAND_LINE_OPTION_SCHEMA = defineOptions({
 	"--config": { args: { min: 1 } },
@@ -60,7 +61,14 @@ export async function commandLineProgram(args: Array<string>): Promise<ExitCode>
 	}
 }
 
+type JsonSchemaUrlString =
+	`https://unpkg.com/@rainstormy/comet@${SemanticVersionString}/schema.json`
+
 export function getHelpText(): string {
+	// CAUTION: The Socket vulnerability scanner dislikes URLs constructed from string fragments.
+	// Declaring the URL string separately helps the minifier inline the package version statically into a complete string.
+	const jsonSchemaUrl: JsonSchemaUrlString = `https://unpkg.com/@rainstormy/comet@${PACKAGE_VERSION}/schema.json`
+
 	return `${bold`Usage:`} comet [options]
 
 Comet is a linter to ensure that Git commit messages conform to certain
@@ -78,7 +86,7 @@ Use the official JSON schema to validate the configuration file and to enable
 code completion, for example:
 
 ${grey`{
-    "$schema": "https://unpkg.com/@rainstormy/comet@${PACKAGE_VERSION}/schema.json",
+    "$schema": "${jsonSchemaUrl}",
     "rules": {
         "noMergeCommits": "error",
         "noSquashMarkers": "error",
