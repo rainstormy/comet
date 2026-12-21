@@ -23,7 +23,7 @@ import {
 	printMessage,
 } from "#utilities/logging/Logger.ts"
 import { deepMerge } from "#utilities/Objects.ts"
-import { getPackageVersion } from "#utilities/package/Package.ts"
+import { PACKAGE_VERSION } from "#utilities/package/Package.ts"
 
 export const COMMAND_LINE_OPTION_SCHEMA = defineOptions({
 	"--config": { args: { min: 1 } },
@@ -37,7 +37,7 @@ export async function commandLineProgram(args: Array<string>): Promise<ExitCode>
 		return EXIT_CODE_SUCCESS
 	}
 	if (args.includes("--version") || args.includes("-v")) {
-		printMessage(getPackageVersion())
+		printMessage(PACKAGE_VERSION)
 		return EXIT_CODE_SUCCESS
 	}
 
@@ -78,7 +78,7 @@ Use the official JSON schema to validate the configuration file and to enable
 code completion, for example:
 
 ${grey`{
-    "$schema": "https://unpkg.com/@rainstormy/comet@${getPackageVersion()}/schema.json",
+    "$schema": "https://unpkg.com/@rainstormy/comet@${PACKAGE_VERSION}/schema.json",
     "rules": {
         "noMergeCommits": "error",
         "noSquashMarkers": "error",
