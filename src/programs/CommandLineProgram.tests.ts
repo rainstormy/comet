@@ -30,6 +30,7 @@ import {
 	printMessage,
 } from "#utilities/logging/Logger.ts"
 import { mockPackageVersion } from "#utilities/package/Package.fakes.ts"
+import type { SemanticVersionString } from "#utilities/SemanticVersion.ts"
 
 describe("the help text", () => {
 	const lines = ansis.strip(getHelpText()).split("\n")
@@ -104,7 +105,7 @@ describe.each`
 	${["--config", "configs/comet.jsonc", "--version"]} | ${"3.2.0-beta.1"}
 `(
 	"when the args of $args contain the '--version'/'-v' flag and the tool version in the 'package.json' file is $version",
-	(props: { args: Array<string>; version: string }) => {
+	(props: { args: Array<string>; version: SemanticVersionString }) => {
 		let exitCode: ExitCode
 
 		beforeEach(async () => {
