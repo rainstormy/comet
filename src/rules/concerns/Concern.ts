@@ -68,11 +68,12 @@ export function mapCommitsToConcerns(commits: Commits, ruleset: RulesetConfigura
 		return []
 	}
 
+	const keyCollator = new Intl.Collator("en", { numeric: true })
 	const indicesByCommitSha = new Map(commits.map((commit, index) => [commit.sha, index]))
 
 	const byLocation: Comparator<Concern> = (a, b) => {
 		if (a.commitSha === b.commitSha) {
-			return a.key.localeCompare(b.key, "en", { numeric: true })
+			return keyCollator.compare(a.key, b.key)
 		}
 
 		const commitIndexA = requireNotNullish(
