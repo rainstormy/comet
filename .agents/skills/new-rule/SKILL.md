@@ -231,7 +231,7 @@ describe.each`
 
       it("raises a concern about the misspelled word", () => {
         expect(actualConcerns).toEqual<Concerns>([
-          subjectConcern(rule, commit.sha, { range: props.expectedRange }),
+          subjectConcern(rule, commit, { range: props.expectedRange }),
         ])
       })
     })
@@ -314,7 +314,7 @@ export function* noTypos(commits: Commits, ruleset: RulesetConfiguration): Gener
       .filter(isMisspelledWord)
 
     for (const word of misspelledWords) {
-      yield subjectConcern(rule, commit.sha, { range: word.range })
+      yield subjectConcern(rule, commit, { range: word.range })
     }
   }
 }

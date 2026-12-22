@@ -42,7 +42,7 @@ describe.each`
 
 			it("raises a concern about the squash marker", () => {
 				expect(actualConcerns).toEqual<Concerns>([
-					subjectConcern(rule, commit.sha, { range: props.expectedRange }),
+					subjectConcern(rule, commit, { range: props.expectedRange }),
 				])
 			})
 		})
@@ -118,9 +118,9 @@ describe("when verifying a set of multiple commits and some commits have squash 
 
 		it("raises concerns about the commits with squash markers", () => {
 			expect(actualConcerns).toEqual<Concerns>([
-				subjectConcern(rule, commits[0].sha, { range: [0, 6] }),
-				subjectConcern(rule, commits[1].sha, { range: [0, 7] }),
-				subjectConcern(rule, commits[4].sha, { range: [1, 7] }),
+				subjectConcern(rule, commits[0], { range: [0, 6] }),
+				subjectConcern(rule, commits[1], { range: [0, 7] }),
+				subjectConcern(rule, commits[4], { range: [1, 7] }),
 			])
 		})
 	})

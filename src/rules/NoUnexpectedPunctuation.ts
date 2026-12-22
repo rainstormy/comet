@@ -152,7 +152,7 @@ export function* noUnexpectedPunctuation(
 						? lastToken.range
 						: [emojiShortcodeMatch.index, lastToken.range[1]]
 
-				yield subjectConcern(rule, commit.sha, { range: concernRange })
+				yield subjectConcern(rule, commit, { range: concernRange })
 			}
 		}
 	}

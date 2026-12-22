@@ -168,14 +168,14 @@ export function* useIssueLinks(
 
 			if (!hasIssueLink) {
 				const startIndex = firstToken?.range[0] ?? tokenRangeEnd(subject)
-				yield subjectConcern(rule, commit.sha, { range: [startIndex, startIndex + 1] })
+				yield subjectConcern(rule, commit, { range: [startIndex, startIndex + 1] })
 			}
 		} else {
 			const lastToken = subject.findLast(isNotToken("whitespace"))
 
 			if (lastToken?.type !== "issuelink") {
 				const endIndex = tokenRangeEnd(subject)
-				yield subjectConcern(rule, commit.sha, { range: [endIndex, endIndex + 1] })
+				yield subjectConcern(rule, commit, { range: [endIndex, endIndex + 1] })
 			}
 		}
 	}

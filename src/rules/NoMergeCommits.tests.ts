@@ -31,7 +31,7 @@ describe.each`
 			const actualConcerns = mapCommitsToConcerns([commit], enabled)
 
 			it("raises a concern about the entire commit", () => {
-				expect(actualConcerns).toEqual<Concerns>([commitConcern(rule, commit.sha)])
+				expect(actualConcerns).toEqual<Concerns>([commitConcern(rule, commit)])
 			})
 		})
 
@@ -89,9 +89,9 @@ describe("when verifying a set of multiple commits and some commits are merge co
 
 		it("raises concerns about the merge commits", () => {
 			expect(actualConcerns).toEqual<Concerns>([
-				commitConcern(rule, commits[1].sha),
-				commitConcern(rule, commits[3].sha),
-				commitConcern(rule, commits[4].sha),
+				commitConcern(rule, commits[1]),
+				commitConcern(rule, commits[3]),
+				commitConcern(rule, commits[4]),
 			])
 		})
 	})

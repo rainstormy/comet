@@ -21,7 +21,7 @@ export async function program(
 	const concerns = mapCommitsToConcerns(commits, configuration.rules)
 
 	if (concerns.length > 0) {
-		printMessage(commitwiseReport(concerns, commits, configuration, options.ruleLinkStyle))
+		printMessage(commitwiseReport(concerns, configuration, options.ruleLinkStyle))
 		return EXIT_CODE_RULE_VIOLATION
 	}
 

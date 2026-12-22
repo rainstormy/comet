@@ -1,10 +1,11 @@
+import type { Commit } from "#commits/Commit.ts"
 import type { CommitSha } from "#types/CommitSha.ts"
 
 export type CommitConcern = {
 	location: "commit"
 	key: `${CommitSha | "pending"}:A:${CommitConcernRuleKey}`
 	rule: CommitConcernRuleKey
-	commitSha: CommitSha | null
+	commit: Commit
 }
 
 export type CommitConcernRuleKey =
@@ -13,9 +14,6 @@ export type CommitConcernRuleKey =
 	| "noRepeatedSubjects"
 	| "useSignedCommits"
 
-export function commitConcern(
-	rule: CommitConcernRuleKey,
-	commitSha: CommitSha | null,
-): CommitConcern {
-	return { location: "commit", key: `${commitSha ?? "pending"}:A:${rule}`, rule, commitSha }
+export function commitConcern(rule: CommitConcernRuleKey, commit: Commit): CommitConcern {
+	return { location: "commit", key: `${commit.sha ?? "pending"}:A:${rule}`, rule, commit }
 }

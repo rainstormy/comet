@@ -146,7 +146,7 @@ export function* noRevertReverts(
 		const lastRevertToken = commit.subject.findLast(isToken("revert"))
 
 		if (firstRevertToken && lastRevertToken && firstRevertToken !== lastRevertToken) {
-			yield subjectConcern(rule, commit.sha, {
+			yield subjectConcern(rule, commit, {
 				range: rangeBetween(firstRevertToken.range, lastRevertToken.range),
 			})
 		}

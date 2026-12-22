@@ -71,7 +71,7 @@ describe.each`
 
 			it("raises a concern about the beginning of the subject", () => {
 				expect(actualConcerns).toEqual<Concerns>([
-					subjectConcern(rule, commit.sha, { range: props.expectedRangeAnywhere }),
+					subjectConcern(rule, commit, { range: props.expectedRangeAnywhere }),
 				])
 			})
 		})
@@ -81,7 +81,7 @@ describe.each`
 
 			it("raises a concern about the beginning of the subject", () => {
 				expect(actualConcerns).toEqual<Concerns>([
-					subjectConcern(rule, commit.sha, { range: props.expectedRangePrefix }),
+					subjectConcern(rule, commit, { range: props.expectedRangePrefix }),
 				])
 			})
 		})
@@ -91,7 +91,7 @@ describe.each`
 
 			it("raises a concern about the end of the subject", () => {
 				expect(actualConcerns).toEqual<Concerns>([
-					subjectConcern(rule, commit.sha, { range: props.expectedRangeSuffix }),
+					subjectConcern(rule, commit, { range: props.expectedRangeSuffix }),
 				])
 			})
 		})
@@ -141,7 +141,7 @@ describe.each`
 
 			it("raises a concern about the end of the subject", () => {
 				expect(actualConcerns).toEqual<Concerns>([
-					subjectConcern(rule, commit.sha, { range: props.expectedRangeSuffix }),
+					subjectConcern(rule, commit, { range: props.expectedRangeSuffix }),
 				])
 			})
 		})
@@ -188,7 +188,7 @@ describe.each`
 
 			it("raises a concern about the end of the subject", () => {
 				expect(actualConcerns).toEqual<Concerns>([
-					subjectConcern(rule, commit.sha, { range: props.expectedRangeSuffix }),
+					subjectConcern(rule, commit, { range: props.expectedRangeSuffix }),
 				])
 			})
 		})
@@ -231,7 +231,7 @@ describe.each`
 
 			it("raises a concern about the start of the subject", () => {
 				expect(actualConcerns).toEqual<Concerns>([
-					subjectConcern(rule, commit.sha, { range: props.expectedRangePrefix }),
+					subjectConcern(rule, commit, { range: props.expectedRangePrefix }),
 				])
 			})
 		})
@@ -283,7 +283,7 @@ describe.each`
 
 			it("raises a concern about the start of the subject", () => {
 				expect(actualConcerns).toEqual<Concerns>([
-					subjectConcern(rule, commit.sha, { range: props.expectedRangePrefix }),
+					subjectConcern(rule, commit, { range: props.expectedRangePrefix }),
 				])
 			})
 		})
@@ -293,7 +293,7 @@ describe.each`
 
 			it("raises a concern about the end of the subject", () => {
 				expect(actualConcerns).toEqual<Concerns>([
-					subjectConcern(rule, commit.sha, { range: props.expectedRangeSuffix }),
+					subjectConcern(rule, commit, { range: props.expectedRangeSuffix }),
 				])
 			})
 		})
@@ -446,8 +446,8 @@ describe("when verifying a set of multiple commits and some commits are missing 
 
 		it("raises concerns about commits without an issue link", () => {
 			expect(actualConcerns).toEqual<Concerns>([
-				subjectConcern(rule, commits[1].sha, { range: [0, 1] }),
-				subjectConcern(rule, commits[5].sha, { range: [8, 9] }),
+				subjectConcern(rule, commits[1], { range: [0, 1] }),
+				subjectConcern(rule, commits[5], { range: [8, 9] }),
 			])
 		})
 	})
@@ -457,10 +457,10 @@ describe("when verifying a set of multiple commits and some commits are missing 
 
 		it("raises concerns about commits whose issue link is not at the prefix", () => {
 			expect(actualConcerns).toEqual<Concerns>([
-				subjectConcern(rule, commits[1].sha, { range: [0, 1] }),
-				subjectConcern(rule, commits[5].sha, { range: [8, 9] }),
-				subjectConcern(rule, commits[6].sha, { range: [0, 1] }),
-				subjectConcern(rule, commits[8].sha, { range: [0, 1] }),
+				subjectConcern(rule, commits[1], { range: [0, 1] }),
+				subjectConcern(rule, commits[5], { range: [8, 9] }),
+				subjectConcern(rule, commits[6], { range: [0, 1] }),
+				subjectConcern(rule, commits[8], { range: [0, 1] }),
 			])
 		})
 	})
@@ -470,12 +470,12 @@ describe("when verifying a set of multiple commits and some commits are missing 
 
 		it("raises concerns about commits whose issue link is not at the suffix", () => {
 			expect(actualConcerns).toEqual<Concerns>([
-				subjectConcern(rule, commits[0].sha, { range: [50, 51] }),
-				subjectConcern(rule, commits[1].sha, { range: [47, 48] }),
-				subjectConcern(rule, commits[3].sha, { range: [46, 47] }),
-				subjectConcern(rule, commits[4].sha, { range: [53, 54] }),
-				subjectConcern(rule, commits[5].sha, { range: [63, 64] }),
-				subjectConcern(rule, commits[8].sha, { range: [44, 45] }),
+				subjectConcern(rule, commits[0], { range: [50, 51] }),
+				subjectConcern(rule, commits[1], { range: [47, 48] }),
+				subjectConcern(rule, commits[3], { range: [46, 47] }),
+				subjectConcern(rule, commits[4], { range: [53, 54] }),
+				subjectConcern(rule, commits[5], { range: [63, 64] }),
+				subjectConcern(rule, commits[8], { range: [44, 45] }),
 			])
 		})
 	})
@@ -523,11 +523,11 @@ describe("when verifying a set of multiple commits and all commits start with an
 
 		it("raises concerns about commits whose issue link is not at the suffix", () => {
 			expect(actualConcerns).toEqual<Concerns>([
-				subjectConcern(rule, commits[0].sha, { range: [49, 50] }),
-				subjectConcern(rule, commits[1].sha, { range: [54, 55] }),
-				subjectConcern(rule, commits[2].sha, { range: [46, 47] }),
-				subjectConcern(rule, commits[4].sha, { range: [40, 41] }),
-				subjectConcern(rule, commits[6].sha, { range: [52, 53] }),
+				subjectConcern(rule, commits[0], { range: [49, 50] }),
+				subjectConcern(rule, commits[1], { range: [54, 55] }),
+				subjectConcern(rule, commits[2], { range: [46, 47] }),
+				subjectConcern(rule, commits[4], { range: [40, 41] }),
+				subjectConcern(rule, commits[6], { range: [52, 53] }),
 			])
 		})
 	})
@@ -575,11 +575,11 @@ describe("when verifying a set of multiple commits and all commits end with an i
 
 		it("raises concerns about commits whose issue link is not at the prefix", () => {
 			expect(actualConcerns).toEqual<Concerns>([
-				subjectConcern(rule, commits[1].sha, { range: [0, 1] }),
-				subjectConcern(rule, commits[2].sha, { range: [0, 1] }),
-				subjectConcern(rule, commits[3].sha, { range: [7, 8] }),
-				subjectConcern(rule, commits[5].sha, { range: [0, 1] }),
-				subjectConcern(rule, commits[6].sha, { range: [0, 1] }),
+				subjectConcern(rule, commits[1], { range: [0, 1] }),
+				subjectConcern(rule, commits[2], { range: [0, 1] }),
+				subjectConcern(rule, commits[3], { range: [7, 8] }),
+				subjectConcern(rule, commits[5], { range: [0, 1] }),
+				subjectConcern(rule, commits[6], { range: [0, 1] }),
 			])
 		})
 	})
@@ -619,7 +619,7 @@ describe.each`
 
 			it("raises a concern about the beginning of the subject", () => {
 				expect(actualConcerns).toEqual<Concerns>([
-					subjectConcern(rule, commit.sha, { range: props.expectedRangeAnywhere }),
+					subjectConcern(rule, commit, { range: props.expectedRangeAnywhere }),
 				])
 			})
 		})
@@ -629,7 +629,7 @@ describe.each`
 
 			it("raises a concern about the beginning of the subject", () => {
 				expect(actualConcerns).toEqual<Concerns>([
-					subjectConcern(rule, commit.sha, { range: props.expectedRangePrefix }),
+					subjectConcern(rule, commit, { range: props.expectedRangePrefix }),
 				])
 			})
 		})
@@ -639,7 +639,7 @@ describe.each`
 
 			it("raises a concern about the end of the subject", () => {
 				expect(actualConcerns).toEqual<Concerns>([
-					subjectConcern(rule, commit.sha, { range: props.expectedRangeSuffix }),
+					subjectConcern(rule, commit, { range: props.expectedRangeSuffix }),
 				])
 			})
 		})
@@ -687,7 +687,7 @@ describe.each`
 
 			it("raises a concern about the end of the subject", () => {
 				expect(actualConcerns).toEqual<Concerns>([
-					subjectConcern(rule, commit.sha, { range: props.expectedRangeSuffix }),
+					subjectConcern(rule, commit, { range: props.expectedRangeSuffix }),
 				])
 			})
 		})
@@ -727,7 +727,7 @@ describe.each`
 
 			it("raises a concern about the start of the subject", () => {
 				expect(actualConcerns).toEqual<Concerns>([
-					subjectConcern(rule, commit.sha, { range: props.expectedRangePrefix }),
+					subjectConcern(rule, commit, { range: props.expectedRangePrefix }),
 				])
 			})
 		})

@@ -34,10 +34,10 @@ describe("when verifying a set of multiple commits and some commits have repeate
 
 		it("raises concerns about the commits with repeated subjects", () => {
 			expect(actualConcerns).toEqual<Concerns>([
-				commitConcern(rule, commits[5].sha),
-				commitConcern(rule, commits[7].sha),
-				commitConcern(rule, commits[8].sha),
-				commitConcern(rule, commits[9].sha),
+				commitConcern(rule, commits[5]),
+				commitConcern(rule, commits[7]),
+				commitConcern(rule, commits[8]),
+				commitConcern(rule, commits[9]),
 			])
 		})
 	})
@@ -72,12 +72,12 @@ describe("when verifying a set of multiple commits and some commits have repeate
 
 		it("raises concerns about the commits with repeated subjects being whitespace- and case-insensitive", () => {
 			expect(actualConcerns).toEqual<Concerns>([
-				commitConcern(rule, commits[4].sha),
-				commitConcern(rule, commits[5].sha),
-				commitConcern(rule, commits[7].sha),
-				commitConcern(rule, commits[8].sha),
-				commitConcern(rule, commits[10].sha),
-				commitConcern(rule, commits[11].sha),
+				commitConcern(rule, commits[4]),
+				commitConcern(rule, commits[5]),
+				commitConcern(rule, commits[7]),
+				commitConcern(rule, commits[8]),
+				commitConcern(rule, commits[10]),
+				commitConcern(rule, commits[11]),
 			])
 		})
 	})
@@ -121,9 +121,9 @@ describe("when verifying a set of multiple commits and merge commits have repeat
 
 		it("raises concerns about the commits with repeated subjects, but ignores merge commits", () => {
 			expect(actualConcerns).toEqual<Concerns>([
-				commitConcern(rule, commits[2].sha),
-				commitConcern(rule, commits[6].sha),
-				commitConcern(rule, commits[7].sha),
+				commitConcern(rule, commits[2]),
+				commitConcern(rule, commits[6]),
+				commitConcern(rule, commits[7]),
 			])
 		})
 	})
@@ -154,9 +154,9 @@ describe("when verifying a set of multiple commits and revert commits have repea
 
 		it("raises concerns about the commits with repeated subjects, but ignores commits with revert markers", () => {
 			expect(actualConcerns).toEqual<Concerns>([
-				commitConcern(rule, commits[4].sha),
-				commitConcern(rule, commits[5].sha),
-				commitConcern(rule, commits[7].sha),
+				commitConcern(rule, commits[4]),
+				commitConcern(rule, commits[5]),
+				commitConcern(rule, commits[7]),
 			])
 		})
 	})
@@ -191,9 +191,9 @@ describe("when verifying a set of multiple commits and squash commits have repea
 
 		it("raises concerns about the commits with repeated subjects, but ignores commits with squash markers", () => {
 			expect(actualConcerns).toEqual<Concerns>([
-				commitConcern(rule, commits[6].sha),
-				commitConcern(rule, commits[8].sha),
-				commitConcern(rule, commits[11].sha),
+				commitConcern(rule, commits[6]),
+				commitConcern(rule, commits[8]),
+				commitConcern(rule, commits[11]),
 			])
 		})
 	})
@@ -219,7 +219,7 @@ describe("when verifying a set of multiple commits and some commits have repeate
 		const actualConcerns = mapCommitsToConcerns(commits, enabled)
 
 		it("raises concerns about the commits with repeated subjects, but ignores commits with different issue links", () => {
-			expect(actualConcerns).toEqual<Concerns>([commitConcern(rule, commits[2].sha)])
+			expect(actualConcerns).toEqual<Concerns>([commitConcern(rule, commits[2])])
 		})
 	})
 
@@ -245,7 +245,7 @@ describe("when verifying a set of multiple commits and some commits have repeate
 		const actualConcerns = mapCommitsToConcerns(commits, enabled)
 
 		it("raises a concern about the repeated subject", () => {
-			expect(actualConcerns).toEqual<Concerns>([commitConcern(rule, commits[2].sha)])
+			expect(actualConcerns).toEqual<Concerns>([commitConcern(rule, commits[2])])
 		})
 	})
 

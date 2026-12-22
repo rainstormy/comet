@@ -48,7 +48,7 @@ describe.each`
 
 			it("raises a concern about the committer's name", () => {
 				expect(actualConcerns).toEqual<Concerns>([
-					userIdentityConcern(rule, commit.sha, { field: "committer:name" }),
+					userIdentityConcern(rule, commit, { field: "committer:name" }),
 				])
 			})
 		})
@@ -112,9 +112,9 @@ describe("when verifying a set of multiple commits and some commits have committ
 
 		it("raises concerns about the commits with invalid committer names", () => {
 			expect(actualConcerns).toEqual<Concerns>([
-				userIdentityConcern(rule, commits[0].sha, { field: "committer:name" }),
-				userIdentityConcern(rule, commits[1].sha, { field: "committer:name" }),
-				userIdentityConcern(rule, commits[4].sha, { field: "committer:name" }),
+				userIdentityConcern(rule, commits[0], { field: "committer:name" }),
+				userIdentityConcern(rule, commits[1], { field: "committer:name" }),
+				userIdentityConcern(rule, commits[4], { field: "committer:name" }),
 			])
 		})
 	})
@@ -195,7 +195,7 @@ describe.each`
 
 		it("ignores the blank patterns and enforces the valid pattern", () => {
 			expect(actualConcerns).toEqual<Concerns>([
-				userIdentityConcern(rule, rejectedCommit.sha, { field: "committer:name" }),
+				userIdentityConcern(rule, rejectedCommit, { field: "committer:name" }),
 			])
 		})
 	},

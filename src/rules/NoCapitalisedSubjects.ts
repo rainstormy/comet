@@ -152,7 +152,7 @@ export function* noCapitalisedSubjects(
 			startsWithUppercaseLetter(firstToken.value)
 		) {
 			const rangeStart = firstToken.range[0]
-			yield subjectConcern(rule, commit.sha, { range: [rangeStart, rangeStart + 1] })
+			yield subjectConcern(rule, commit, { range: [rangeStart, rangeStart + 1] })
 		}
 	}
 }

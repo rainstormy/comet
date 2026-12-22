@@ -150,7 +150,7 @@ export function* useConciseSubjects(
 		)
 
 		if (overflowRange !== null) {
-			yield subjectConcern(rule, commit.sha, { range: overflowRange })
+			yield subjectConcern(rule, commit, { range: overflowRange })
 		}
 	}
 }

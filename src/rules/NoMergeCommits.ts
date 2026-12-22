@@ -124,7 +124,7 @@ export function* noMergeCommits(
 
 	for (const commit of commits) {
 		if (commit.isMergeCommit) {
-			yield commitConcern(rule, commit.sha)
+			yield commitConcern(rule, commit)
 		}
 	}
 }

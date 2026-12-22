@@ -116,7 +116,7 @@ export function* useEmptyLineBeforeBody(
 		const firstBodyLine = commit.bodyLines.at(0)
 
 		if (firstBodyLine?.some(isNotToken("whitespace")) === true) {
-			yield bodyLineConcern(rule, commit.sha, { lineNumber: 0, range: [0, 1] })
+			yield bodyLineConcern(rule, commit, { lineNumber: 0, range: [0, 1] })
 		}
 	}
 }

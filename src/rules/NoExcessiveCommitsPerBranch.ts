@@ -127,7 +127,7 @@ export function* noExcessiveCommitsPerBranch(
 		commitCount += 1
 
 		if (commitCount > maxCommits) {
-			yield commitConcern(rule, commit.sha)
+			yield commitConcern(rule, commit)
 		}
 	}
 }

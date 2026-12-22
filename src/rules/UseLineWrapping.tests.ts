@@ -60,7 +60,7 @@ describe.each`
 
 			it("raises concerns about the characters that exceed the limit", () => {
 				expect(actualConcerns).toEqual<Concerns>(
-					bodyLineConcerns(rule, commit.sha, props.expectedRanges20),
+					bodyLineConcerns(rule, commit, props.expectedRanges20),
 				)
 			})
 		})
@@ -70,7 +70,7 @@ describe.each`
 
 			it("raises concerns about the characters that exceed the limit", () => {
 				expect(actualConcerns).toEqual<Concerns>(
-					bodyLineConcerns(rule, commit.sha, props.expectedRanges50),
+					bodyLineConcerns(rule, commit, props.expectedRanges50),
 				)
 			})
 		})
@@ -80,7 +80,7 @@ describe.each`
 
 			it("raises concerns about the characters that exceed the limit", () => {
 				expect(actualConcerns).toEqual<Concerns>(
-					bodyLineConcerns(rule, commit.sha, props.expectedRanges72),
+					bodyLineConcerns(rule, commit, props.expectedRanges72),
 				)
 			})
 		})
@@ -125,7 +125,7 @@ describe.each`
 
 			it("raises concerns about the characters that exceed the limit", () => {
 				expect(actualConcerns).toEqual<Concerns>(
-					bodyLineConcerns(rule, commit.sha, props.expectedRanges20),
+					bodyLineConcerns(rule, commit, props.expectedRanges20),
 				)
 			})
 		})
@@ -135,7 +135,7 @@ describe.each`
 
 			it("raises concerns about the characters that exceed the limit", () => {
 				expect(actualConcerns).toEqual<Concerns>(
-					bodyLineConcerns(rule, commit.sha, props.expectedRanges50),
+					bodyLineConcerns(rule, commit, props.expectedRanges50),
 				)
 			})
 		})
@@ -184,7 +184,7 @@ describe.each`
 
 			it("raises concerns about the characters that exceed the limit", () => {
 				expect(actualConcerns).toEqual<Concerns>(
-					bodyLineConcerns(rule, commit.sha, props.expectedRanges20),
+					bodyLineConcerns(rule, commit, props.expectedRanges20),
 				)
 			})
 		})
@@ -307,7 +307,7 @@ describe.each`
 
 			it("raises concerns about the characters that exceed the limit, excluding the trailing whitespace", () => {
 				expect(actualConcerns).toEqual<Concerns>(
-					bodyLineConcerns(rule, commit.sha, props.expectedRanges72),
+					bodyLineConcerns(rule, commit, props.expectedRanges72),
 				)
 			})
 		})
@@ -392,12 +392,12 @@ describe("when verifying a set of multiple commits and some body lines are too l
 
 		it("raises concerns about the commits whose body lines exceed 20 characters", () => {
 			expect(actualConcerns).toEqual<Concerns>([
-				bodyLineConcern(rule, commits[0].sha, { lineNumber: 1, range: [20, 73] }),
-				bodyLineConcern(rule, commits[1].sha, { lineNumber: 1, range: [20, 67] }),
-				bodyLineConcern(rule, commits[2].sha, { lineNumber: 1, range: [20, 77] }),
-				bodyLineConcern(rule, commits[5].sha, { lineNumber: 1, range: [20, 94] }),
-				bodyLineConcern(rule, commits[6].sha, { lineNumber: 1, range: [63, 120] }),
-				bodyLineConcern(rule, commits[6].sha, { lineNumber: 2, range: [43, 112] }),
+				bodyLineConcern(rule, commits[0], { lineNumber: 1, range: [20, 73] }),
+				bodyLineConcern(rule, commits[1], { lineNumber: 1, range: [20, 67] }),
+				bodyLineConcern(rule, commits[2], { lineNumber: 1, range: [20, 77] }),
+				bodyLineConcern(rule, commits[5], { lineNumber: 1, range: [20, 94] }),
+				bodyLineConcern(rule, commits[6], { lineNumber: 1, range: [63, 120] }),
+				bodyLineConcern(rule, commits[6], { lineNumber: 2, range: [43, 112] }),
 			])
 		})
 	})
@@ -407,12 +407,12 @@ describe("when verifying a set of multiple commits and some body lines are too l
 
 		it("raises concerns about the commits whose body lines exceed 50 characters", () => {
 			expect(actualConcerns).toEqual<Concerns>([
-				bodyLineConcern(rule, commits[0].sha, { lineNumber: 1, range: [50, 73] }),
-				bodyLineConcern(rule, commits[1].sha, { lineNumber: 1, range: [50, 67] }),
-				bodyLineConcern(rule, commits[2].sha, { lineNumber: 1, range: [50, 77] }),
-				bodyLineConcern(rule, commits[5].sha, { lineNumber: 1, range: [50, 94] }),
-				bodyLineConcern(rule, commits[6].sha, { lineNumber: 1, range: [93, 120] }),
-				bodyLineConcern(rule, commits[6].sha, { lineNumber: 2, range: [73, 112] }),
+				bodyLineConcern(rule, commits[0], { lineNumber: 1, range: [50, 73] }),
+				bodyLineConcern(rule, commits[1], { lineNumber: 1, range: [50, 67] }),
+				bodyLineConcern(rule, commits[2], { lineNumber: 1, range: [50, 77] }),
+				bodyLineConcern(rule, commits[5], { lineNumber: 1, range: [50, 94] }),
+				bodyLineConcern(rule, commits[6], { lineNumber: 1, range: [93, 120] }),
+				bodyLineConcern(rule, commits[6], { lineNumber: 2, range: [73, 112] }),
 			])
 		})
 	})
@@ -422,11 +422,11 @@ describe("when verifying a set of multiple commits and some body lines are too l
 
 		it("raises concerns about the commits whose body lines exceed 72 characters", () => {
 			expect(actualConcerns).toEqual<Concerns>([
-				bodyLineConcern(rule, commits[0].sha, { lineNumber: 1, range: [72, 73] }),
-				bodyLineConcern(rule, commits[2].sha, { lineNumber: 1, range: [72, 77] }),
-				bodyLineConcern(rule, commits[5].sha, { lineNumber: 1, range: [72, 94] }),
-				bodyLineConcern(rule, commits[6].sha, { lineNumber: 1, range: [115, 120] }),
-				bodyLineConcern(rule, commits[6].sha, { lineNumber: 2, range: [95, 112] }),
+				bodyLineConcern(rule, commits[0], { lineNumber: 1, range: [72, 73] }),
+				bodyLineConcern(rule, commits[2], { lineNumber: 1, range: [72, 77] }),
+				bodyLineConcern(rule, commits[5], { lineNumber: 1, range: [72, 94] }),
+				bodyLineConcern(rule, commits[6], { lineNumber: 1, range: [115, 120] }),
+				bodyLineConcern(rule, commits[6], { lineNumber: 2, range: [95, 112] }),
 			])
 		})
 	})
