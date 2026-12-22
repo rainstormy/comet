@@ -21,11 +21,11 @@ catalog:
 
   # Ansis formats console output.
   # https://github.com/webdiscus/ansis
-  ansis: 4.5.0
+  ansis: 4.6.0
 
   # Lefthook is a Git hooks manager.
   # https://lefthook.dev
-  lefthook: 2.3.2
+  lefthook: 2.3.3
 
   # publint is a linter of npm package manifests.
   # https://publint.dev/docs
@@ -37,7 +37,7 @@ catalog:
 
   # The official 'tsc' CLI for TypeScript, including the language service (LSP) and Go-powered compiler (tsgo).
   # https://www.typescriptlang.org
-  typescript: 7.0.2
+  typescript: 7.1.2
 
   # Valibot provides type-safe data validation.
   # https://valibot.dev
@@ -46,7 +46,7 @@ catalog:
   # Vite+ is a unified toolchain and task runner for Oxfmt (an opinionated code formatter), Oxlint (a TypeScript linter), tsdown (a bundler), Vite, and Vitest.
   # It is also a version manager of Node.js and pnpm.
   # https://viteplus.dev
-  vite-plus: 1.10.0
+  vite-plus: 1.11.1
 
 # Let some packages bypass the minimum release age requirement to allow urgent security upgrades to be installed despite being less than 3 days old.
 minimumReleaseAgeExclude: []
