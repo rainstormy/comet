@@ -193,8 +193,8 @@ catalogs:
       specifier: 1.8.1
       version: 1.8.1
     ansis:
-      specifier: 4.5.0
-      version: 4.5.0
+      specifier: 4.6.0
+      version: 4.6.0
     lefthook:
       specifier: 2.3.2
       version: 2.3.2
@@ -229,7 +229,7 @@ importers:
         version: 1.8.1(valibot@1.6.0(typescript@7.0.2))
       ansis:
         specifier: 'catalog:'
-        version: 4.5.0
+        version: 4.6.0
       lefthook:
         specifier: 'catalog:'
         version: 2.3.2
@@ -948,8 +948,8 @@ packages:
     resolution: {integrity: sha512-Cxwpt2SfTzTtXcfOlzGEee8O+c+MmUgGrNiBcXnuWxuFJHe6a5Hz7qwhwe5OgaSYI0IJvkLqWX1ASG+cJOkEiA==}
     engines: {node: '>=10'}
 
-  ansis@4.5.0:
-    resolution: {integrity: sha512-KwIVkfFfJSSzBmZhDGuTmkhWqTdyB5oNVzzznBJbBZ5bZtHiqSrcugRF0RKJKT4Ss3d7ZrcjnlFVDlQNmtWfWw==}
+  ansis@4.6.0:
+    resolution: {integrity: sha512-wz6SzXjMHELF8Q0dvMj3HKSRvnOxFwE91kH2BSgAf3ogDujfsjCdwUAsMfKtFonIIH8zSJHJXjeeDeyBkUP5ZQ==}
     engines: {node: '>=14'}
 
   aria-query@5.3.0:
@@ -1926,7 +1926,7 @@ snapshots:
 
   ansi-styles@5.2.0: {}
 
-  ansis@4.5.0: {}
+  ansis@4.6.0: {}
 
   aria-query@5.3.0:
     dependencies:
