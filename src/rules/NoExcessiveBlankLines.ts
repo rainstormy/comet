@@ -124,7 +124,7 @@ export function* noExcessiveBlankLines(
 			consecutiveBlankLineCount = isBlankLine ? consecutiveBlankLineCount + 1 : 0
 
 			if (consecutiveBlankLineCount === 2) {
-				yield bodyLineConcern(rule, commit.sha, {
+				yield bodyLineConcern(rule, commit, {
 					lineNumber,
 					range: [0, Math.max(1, tokenRangeEnd(bodyLine))],
 				})

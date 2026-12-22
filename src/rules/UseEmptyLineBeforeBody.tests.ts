@@ -89,7 +89,7 @@ describe.each`
 
 			it("raises a concern about the first body line", () => {
 				expect(actualConcerns).toEqual<Concerns>([
-					bodyLineConcern(rule, commit.sha, { lineNumber: 0, range: [0, 1] }),
+					bodyLineConcern(rule, commit, { lineNumber: 0, range: [0, 1] }),
 				])
 			})
 		})
@@ -178,7 +178,7 @@ describe("when verifying a set of multiple commits and some commits do not have 
 
 		it("raises concerns about the commits without an empty line before the body", () => {
 			expect(actualConcerns).toEqual<Concerns>([
-				bodyLineConcern(rule, commits[1].sha, { lineNumber: 0, range: [0, 1] }),
+				bodyLineConcern(rule, commits[1], { lineNumber: 0, range: [0, 1] }),
 			])
 		})
 	})

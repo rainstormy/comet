@@ -152,13 +152,13 @@ export function* useConventionalCommits(
 
 		if (firstToken?.type !== "conventional") {
 			const firstStart = firstToken?.range[0] ?? tokenRangeEnd(commit.subject)
-			yield subjectConcern(rule, commit.sha, { range: [firstStart, firstStart + 1] })
+			yield subjectConcern(rule, commit, { range: [firstStart, firstStart + 1] })
 		} else if (
 			followingToken !== undefined &&
 			(followingToken.type !== "whitespace" || !followingToken.value.startsWith(" "))
 		) {
 			const colonIndex = firstToken.range[1] - 1
-			yield subjectConcern(rule, commit.sha, { range: [colonIndex, colonIndex + 1] })
+			yield subjectConcern(rule, commit, { range: [colonIndex, colonIndex + 1] })
 		}
 	}
 }

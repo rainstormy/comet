@@ -124,7 +124,7 @@ export function* useSignedCommits(
 
 	for (const commit of commits) {
 		if (!commit.hasSignature) {
-			yield commitConcern(rule, commit.sha)
+			yield commitConcern(rule, commit)
 		}
 	}
 }

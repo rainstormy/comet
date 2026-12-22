@@ -9,7 +9,7 @@ export type UserIdentityConcern = {
 	location: "user-identity"
 	key: `${CommitSha | "pending"}:B:${UserIdentityConcernField}:${UserIdentityConcernRuleKey}`
 	rule: UserIdentityConcernRuleKey
-	commitSha: CommitSha | null
+	commit: Commit
 	field: UserIdentityConcernField
 }
 
@@ -50,7 +50,7 @@ export function* getUserIdentityConcerns(
 
 	for (const commit of commits) {
 		if (!regex.test(selectValue(commit))) {
-			yield userIdentityConcern(rule, commit.sha, concernedField)
+			yield userIdentityConcern(rule, commit, concernedField)
 		}
 	}
 }
@@ -74,14 +74,14 @@ function selectValueOf(field: UserIdentityConcernField): (commit: Commit) => str
 
 export function userIdentityConcern(
 	rule: UserIdentityConcernRuleKey,
-	commitSha: CommitSha | null,
+	commit: Commit,
 	props: Pick<UserIdentityConcern, "field">,
 ): UserIdentityConcern {
 	return {
 		location: "user-identity",
-		key: `${commitSha ?? "pending"}:B:${props.field}:${rule}`,
+		key: `${commit.sha ?? "pending"}:B:${props.field}:${rule}`,
 		rule,
-		commitSha,
+		commit,
 		...props,
 	}
 }

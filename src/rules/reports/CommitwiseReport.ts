@@ -1,5 +1,5 @@
 import { bold, gray as grey, red } from "ansis"
-import type { Commit, Commits } from "#commits/Commit.ts"
+import type { Commit } from "#commits/Commit.ts"
 import { isToken, tokenRangeEnd } from "#commits/Token.ts"
 import type { Configuration } from "#configurations/GetConfiguration.ts"
 import type { RuleKey, RulesetConfiguration } from "#configurations/RulesetConfiguration.ts"
@@ -12,7 +12,6 @@ import { normaliseTrailerKey } from "#rules/NoRestrictedTrailers.ts"
 import { type RuleLinkStyle, ruleLink } from "#rules/reports/RuleLink.ts"
 import type { CharacterRange } from "#types/CharacterRange.ts"
 import { ALPHABETICALLY, isNotEmptyString } from "#utilities/Arrays.ts"
-import { requireNotNullish } from "#utilities/Assertions.ts"
 import {
 	capitalise,
 	formatCount,
@@ -24,7 +23,6 @@ import { isModalVerb } from "#utilities/Verbs.ts"
 
 export function commitwiseReport(
 	concerns: Concerns,
-	commits: Commits,
 	configuration: Configuration,
 	ruleLinkStyle: RuleLinkStyle = "hyperlink",
 ): string {
@@ -33,42 +31,32 @@ export function commitwiseReport(
 	}
 
 	const formattedConcerns = concerns
-		.map((concern) =>
-			formatConcern(concern, getConcernedCommit(concern, commits), configuration, ruleLinkStyle),
-		)
+		.map((concern) => formatConcern(concern, configuration, ruleLinkStyle))
 		.join("\n\n")
 
-	const concernedCommitCount = new Set(concerns.map(({ commitSha }) => commitSha)).size
+	const concernedCommitCount = new Set(concerns.map((concern) => concern.commit)).size
 	const totalConcerns = `Found ${formatCount(concerns.length, "concern", "concerns")} in ${formatCount(concernedCommitCount, "commit", "commits")}.`
 
 	return `${formattedConcerns}\n\n${totalConcerns}`
 }
 
-function getConcernedCommit(concern: Concern, commits: Commits): Commit {
-	return requireNotNullish(
-		commits.find(({ sha }) => sha === concern.commitSha),
-		() => `Concerned commit ${concern.commitSha} not found`,
-	)
-}
-
 function formatConcern(
 	concern: Concern,
-	commit: Commit,
 	configuration: Configuration,
 	ruleLinkStyle: RuleLinkStyle,
 ): string {
 	switch (concern.location) {
 		case "body-line": {
-			return formatBodyLineConcern(concern, commit, configuration, ruleLinkStyle)
+			return formatBodyLineConcern(concern, configuration, ruleLinkStyle)
 		}
 		case "commit": {
-			return formatCommitConcern(concern, commit, configuration, ruleLinkStyle)
+			return formatCommitConcern(concern, configuration, ruleLinkStyle)
 		}
 		case "subject": {
-			return formatSubjectConcern(concern, commit, configuration, ruleLinkStyle)
+			return formatSubjectConcern(concern, configuration, ruleLinkStyle)
 		}
 		case "user-identity": {
-			return formatUserIdentityConcern(concern, commit, configuration, ruleLinkStyle)
+			return formatUserIdentityConcern(concern, configuration, ruleLinkStyle)
 		}
 	}
 }
@@ -82,10 +70,10 @@ const MESSAGE_SUFFIX = "─╯"
 
 function formatCommitConcern(
 	concern: CommitConcern,
-	commit: Commit,
 	configuration: Configuration,
 	ruleLinkStyle: RuleLinkStyle,
 ): string {
+	const commit = concern.commit
 	const message = commitRuleMessage(concern, configuration)
 
 	const shortSha = getShortSha(commit)
@@ -101,11 +89,11 @@ function formatCommitConcern(
 
 function formatSubjectConcern(
 	concern: SubjectConcern,
-	commit: Commit,
 	configuration: Configuration,
 	ruleLinkStyle: RuleLinkStyle,
 ): string {
-	const message = subjectRuleMessage(concern, commit, configuration)
+	const commit = concern.commit
+	const message = subjectRuleMessage(concern, configuration)
 
 	const [rangeStart, rangeEnd] = concern.range
 	const length = rangeEnd - rangeStart
@@ -130,10 +118,10 @@ function formatSubjectConcern(
 
 function formatBodyLineConcern(
 	concern: BodyLineConcern,
-	commit: Commit,
 	configuration: Configuration,
 	ruleLinkStyle: RuleLinkStyle,
 ): string {
+	const commit = concern.commit
 	const message = bodyLineRuleMessage(concern, configuration)
 
 	const [rangeStart, rangeEnd] = concern.range
@@ -199,16 +187,16 @@ function getBodyLine(
 
 function formatUserIdentityConcern(
 	concern: UserIdentityConcern,
-	commit: Commit,
 	configuration: Configuration,
 	ruleLinkStyle: RuleLinkStyle,
 ): string {
+	const commit = concern.commit
 	const message = userIdentityRuleMessage(concern, configuration)
 
 	const shortSha = getShortSha(commit)
 	const subject = commit.rawSubject
 	const identityKey = getIdentityKey(concern)
-	const identityValue = getIdentityValue(concern, commit)
+	const identityValue = getIdentityValue(concern)
 
 	const identityOffset = identityKey.length - 1
 	const rangeLine = indentString(
@@ -239,7 +227,9 @@ function getIdentityKey(concern: UserIdentityConcern): string {
 	}
 }
 
-function getIdentityValue(concern: UserIdentityConcern, commit: Commit): string {
+function getIdentityValue(concern: UserIdentityConcern): string {
+	const commit = concern.commit
+
 	switch (concern.field) {
 		case "author:email": {
 			return commit.authorEmail
@@ -300,12 +290,9 @@ function trimSidenote(message: RuleMessage): RuleMessage {
 	return { ...message, sidenote: message.sidenote.trimEnd() }
 }
 
-function subjectRuleMessage(
-	concern: SubjectConcern,
-	commit: Commit,
-	configuration: Configuration,
-): RuleMessage {
+function subjectRuleMessage(concern: SubjectConcern, configuration: Configuration): RuleMessage {
 	const rule = concern.rule
+	const commit = concern.commit
 
 	function ruleMessage(violation: string, sidenote = ""): RuleMessage {
 		return { rule, violation, sidenote }

@@ -89,7 +89,7 @@ describe.each`
 						: "does not raise any concerns",
 					() => {
 						expect(actualConcerns).toEqual<Concerns>(
-							bodyLineConcerns(rule, commit.sha, configProps.expectedRanges),
+							bodyLineConcerns(rule, commit, configProps.expectedRanges),
 						)
 					},
 				)
@@ -188,8 +188,8 @@ describe("when verifying a set of multiple commits and some commits contain rest
 	describe.each`
 		rules       | expectedConcerns
 		${enabled1} | ${[]}
-		${enabled2} | ${[bodyLineConcern(rule, commits[1].sha, { lineNumber: 1, range: [0, 14] }), bodyLineConcern(rule, commits[5].sha, { lineNumber: 1, range: [0, 15] })]}
-		${enabled3} | ${[bodyLineConcern(rule, commits[1].sha, { lineNumber: 1, range: [0, 14] }), bodyLineConcern(rule, commits[1].sha, { lineNumber: 2, range: [1, 12] }), bodyLineConcern(rule, commits[2].sha, { lineNumber: 1, range: [0, 11] })]}
+		${enabled2} | ${[bodyLineConcern(rule, commits[1], { lineNumber: 1, range: [0, 14] }), bodyLineConcern(rule, commits[5], { lineNumber: 1, range: [0, 15] })]}
+		${enabled3} | ${[bodyLineConcern(rule, commits[1], { lineNumber: 1, range: [0, 14] }), bodyLineConcern(rule, commits[1], { lineNumber: 2, range: [1, 12] }), bodyLineConcern(rule, commits[2], { lineNumber: 1, range: [0, 11] })]}
 	`(
 		"and the rule is enabled with restrictions on $rules.noRestrictedTrailers.restrictedKeys",
 		(configProps: { rules: RulesetConfiguration; expectedConcerns: Concerns }) => {

@@ -45,7 +45,7 @@ describe.each`
 
 			it("raises a concern about the first non-capitalised character", () => {
 				expect(actualConcerns).toEqual<Concerns>([
-					subjectConcern(rule, commit.sha, { range: props.expectedRange }),
+					subjectConcern(rule, commit, { range: props.expectedRange }),
 				])
 			})
 		})
@@ -177,9 +177,9 @@ describe("when verifying a set of multiple commits and some commits have non-cap
 
 		it("raises concerns about the commits with non-capitalised subjects", () => {
 			expect(actualConcerns).toEqual<Concerns>([
-				subjectConcern(rule, commits[0].sha, { range: [0, 1] }),
-				subjectConcern(rule, commits[3].sha, { range: [0, 1] }),
-				subjectConcern(rule, commits[5].sha, { range: [7, 8] }),
+				subjectConcern(rule, commits[0], { range: [0, 1] }),
+				subjectConcern(rule, commits[3], { range: [0, 1] }),
+				subjectConcern(rule, commits[5], { range: [7, 8] }),
 			])
 		})
 	})

@@ -47,7 +47,7 @@ describe.each`
 
 			it("raises a concern about the first excessive blank line in each block", () => {
 				expect(actualConcerns).toEqual<Concerns>(
-					bodyLineConcerns(rule, commit.sha, props.expectedRanges),
+					bodyLineConcerns(rule, commit, props.expectedRanges),
 				)
 			})
 		})
@@ -116,8 +116,8 @@ describe("when verifying a set of multiple commits and some commits have consecu
 
 		it("raises a concern about each violating commit", () => {
 			expect(actualConcerns).toEqual<Concerns>([
-				bodyLineConcern(rule, commits[1].sha, { lineNumber: 3, range: [0, 1] }),
-				bodyLineConcern(rule, commits[3].sha, { lineNumber: 3, range: [0, 1] }),
+				bodyLineConcern(rule, commits[1], { lineNumber: 3, range: [0, 1] }),
+				bodyLineConcern(rule, commits[3], { lineNumber: 3, range: [0, 1] }),
 			])
 		})
 	})

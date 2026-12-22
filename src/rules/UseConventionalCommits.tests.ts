@@ -38,7 +38,7 @@ describe.each`
 
 			it("raises a concern about the beginning of the subject", () => {
 				expect(actualConcerns).toEqual<Concerns>([
-					subjectConcern(rule, commit.sha, { range: props.expectedRange }),
+					subjectConcern(rule, commit, { range: props.expectedRange }),
 				])
 			})
 		})
@@ -76,7 +76,7 @@ describe.each`
 
 			it("raises a concern about the first word", () => {
 				expect(actualConcerns).toEqual<Concerns>([
-					subjectConcern(rule, commit.sha, { range: props.expectedRange }),
+					subjectConcern(rule, commit, { range: props.expectedRange }),
 				])
 			})
 		})
@@ -109,7 +109,7 @@ describe.each`
 
 			it("raises a concern at the colon of the prefix", () => {
 				expect(actualConcerns).toEqual<Concerns>([
-					subjectConcern(rule, commit.sha, { range: props.expectedRange }),
+					subjectConcern(rule, commit, { range: props.expectedRange }),
 				])
 			})
 		})
@@ -139,7 +139,7 @@ describe.each`
 
 			it("raises a concern about the first word", () => {
 				expect(actualConcerns).toEqual<Concerns>([
-					subjectConcern(rule, commit.sha, { range: props.expectedRange }),
+					subjectConcern(rule, commit, { range: props.expectedRange }),
 				])
 			})
 		})
@@ -224,9 +224,9 @@ describe("when verifying a set of multiple commits and some subjects have invali
 
 		it("raises concerns about each invalid conventional prefix", () => {
 			expect(actualConcerns).toEqual<Concerns>([
-				subjectConcern(rule, commits[1].sha, { range: [0, 1] }),
-				subjectConcern(rule, commits[2].sha, { range: [0, 1] }),
-				subjectConcern(rule, commits[3].sha, { range: [7, 8] }),
+				subjectConcern(rule, commits[1], { range: [0, 1] }),
+				subjectConcern(rule, commits[2], { range: [0, 1] }),
+				subjectConcern(rule, commits[3], { range: [7, 8] }),
 			])
 		})
 	})

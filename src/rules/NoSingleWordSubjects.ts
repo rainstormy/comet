@@ -138,7 +138,7 @@ export function* noSingleWordSubjects(
 		const soloWord = wordLikeTokens.length === 1 ? wordLikeTokens[0] : null
 
 		if (soloWord) {
-			yield subjectConcern(rule, commit.sha, { range: soloWord.range })
+			yield subjectConcern(rule, commit, { range: soloWord.range })
 		}
 	}
 }

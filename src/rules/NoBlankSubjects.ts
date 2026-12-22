@@ -146,6 +146,6 @@ export function* noBlankSubjects(
 		const blankEnd = tokenRangeEnd(commit.subject)
 		const blankStart = commit.subject[firstBlankIndex]?.range[0] ?? blankEnd
 
-		yield subjectConcern(rule, commit.sha, { range: nonEmptyRangeOf(blankStart, blankEnd) })
+		yield subjectConcern(rule, commit, { range: nonEmptyRangeOf(blankStart, blankEnd) })
 	}
 }

@@ -66,7 +66,7 @@ describe.each`
 
 			it("raises a concern about the unexpected punctuation", () => {
 				expect(actualConcerns).toEqual<Concerns>([
-					subjectConcern(rule, commit.sha, { range: props.expectedRange }),
+					subjectConcern(rule, commit, { range: props.expectedRange }),
 				])
 			})
 		})
@@ -183,9 +183,9 @@ describe("when verifying a set of multiple commits and some subjects contain une
 
 		it("raises concerns about each unexpected punctuation suffix", () => {
 			expect(actualConcerns).toEqual<Concerns>([
-				subjectConcern(rule, commits[0].sha, { range: [13, 14] }),
-				subjectConcern(rule, commits[2].sha, { range: [20, 21] }),
-				subjectConcern(rule, commits[5].sha, { range: [13, 14] }),
+				subjectConcern(rule, commits[0], { range: [13, 14] }),
+				subjectConcern(rule, commits[2], { range: [20, 21] }),
+				subjectConcern(rule, commits[5], { range: [13, 14] }),
 			])
 		})
 	})

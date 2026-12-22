@@ -114,20 +114,20 @@ export function* noExcessiveWhitespace(
 		const lastToken = commit.subject.at(-1)
 
 		if (firstToken?.type === "whitespace") {
-			yield subjectConcern(rule, commit.sha, { range: firstToken.range })
+			yield subjectConcern(rule, commit, { range: firstToken.range })
 		}
 
 		for (const token of getConsecutiveWhitespaceTokens(commit.subject)) {
-			yield subjectConcern(rule, commit.sha, { range: token.range })
+			yield subjectConcern(rule, commit, { range: token.range })
 		}
 
 		if (lastToken?.type === "whitespace") {
-			yield subjectConcern(rule, commit.sha, { range: lastToken.range })
+			yield subjectConcern(rule, commit, { range: lastToken.range })
 		}
 
 		for (const [lineNumber, bodyLine] of commit.bodyLines.entries()) {
 			for (const token of getConsecutiveWhitespaceTokens(bodyLine)) {
-				yield bodyLineConcern(rule, commit.sha, { lineNumber, range: token.range })
+				yield bodyLineConcern(rule, commit, { lineNumber, range: token.range })
 			}
 		}
 	}

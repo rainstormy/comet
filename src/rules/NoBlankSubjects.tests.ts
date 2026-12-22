@@ -39,7 +39,7 @@ describe.each`
 
 			it("raises a concern about the first character in the subject", () => {
 				expect(actualConcerns).toEqual<Concerns>([
-					subjectConcern(rule, commit.sha, { range: props.expectedRange }),
+					subjectConcern(rule, commit, { range: props.expectedRange }),
 				])
 			})
 		})
@@ -81,7 +81,7 @@ describe.each`
 
 			it("raises a concern about the first character after the insignificant tokens", () => {
 				expect(actualConcerns).toEqual<Concerns>([
-					subjectConcern(rule, commit.sha, { range: props.expectedRange }),
+					subjectConcern(rule, commit, { range: props.expectedRange }),
 				])
 			})
 		})
@@ -146,9 +146,9 @@ describe("when verifying a set of multiple commits and some commits have blank s
 
 		it("raises concerns about the commits with blank subjects", () => {
 			expect(actualConcerns).toEqual<Concerns>([
-				subjectConcern(rule, commits[0].sha, { range: [0, 1] }),
-				subjectConcern(rule, commits[1].sha, { range: [3, 5] }),
-				subjectConcern(rule, commits[4].sha, { range: [0, 1] }),
+				subjectConcern(rule, commits[0], { range: [0, 1] }),
+				subjectConcern(rule, commits[1], { range: [3, 5] }),
+				subjectConcern(rule, commits[4], { range: [0, 1] }),
 			])
 		})
 	})

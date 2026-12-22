@@ -41,9 +41,9 @@ describe("when verifying a set of 6 commits when up to 3 commits are allowed", (
 
 		it("raises concerns about commits 4-6", () => {
 			expect(actualConcerns).toEqual<Concerns>([
-				commitConcern(rule, commits[3].sha),
-				commitConcern(rule, commits[4].sha),
-				commitConcern(rule, commits[5].sha),
+				commitConcern(rule, commits[3]),
+				commitConcern(rule, commits[4]),
+				commitConcern(rule, commits[5]),
 			])
 		})
 	})
@@ -122,8 +122,8 @@ describe("when verifying a set of 12 commits when up to 10 commits are allowed",
 
 		it("raises concerns about commits 11-12", () => {
 			expect(actualConcerns).toEqual<Concerns>([
-				commitConcern(rule, commits[10].sha),
-				commitConcern(rule, commits[11].sha),
+				commitConcern(rule, commits[10]),
+				commitConcern(rule, commits[11]),
 			])
 		})
 	})
@@ -213,7 +213,7 @@ describe("when verifying a set of 6 commits when up to 3 commits are allowed and
 		const actualConcerns = mapCommitsToConcerns(commits, enabled3)
 
 		it("ignores merge commits when determining excessive commits", () => {
-			expect(actualConcerns).toEqual<Concerns>([commitConcern(rule, commits[5].sha)])
+			expect(actualConcerns).toEqual<Concerns>([commitConcern(rule, commits[5])])
 		})
 	})
 
@@ -243,9 +243,9 @@ describe("when verifying a set of 8 commits when up to 3 commits are allowed and
 
 		it("ignores commits with squash markers when determining excessive commits", () => {
 			expect(actualConcerns).toEqual<Concerns>([
-				commitConcern(rule, commits[4].sha),
-				commitConcern(rule, commits[6].sha),
-				commitConcern(rule, commits[7].sha),
+				commitConcern(rule, commits[4]),
+				commitConcern(rule, commits[6]),
+				commitConcern(rule, commits[7]),
 			])
 		})
 	})

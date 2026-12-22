@@ -53,7 +53,7 @@ describe.each`
 
 			it("raises a concern about the single word", () => {
 				expect(actualConcerns).toEqual<Concerns>([
-					subjectConcern(rule, commit.sha, { range: props.expectedRange }),
+					subjectConcern(rule, commit, { range: props.expectedRange }),
 				])
 			})
 		})
@@ -181,10 +181,10 @@ describe("when verifying a set of multiple commits and some commits have single-
 
 		it("raises concerns about the commits with single-word subjects", () => {
 			expect(actualConcerns).toEqual<Concerns>([
-				subjectConcern(rule, commits[0].sha, { range: [0, 4] }),
-				subjectConcern(rule, commits[1].sha, { range: [0, 3] }),
-				subjectConcern(rule, commits[3].sha, { range: [1, 9] }),
-				subjectConcern(rule, commits[5].sha, { range: [0, 7] }),
+				subjectConcern(rule, commits[0], { range: [0, 4] }),
+				subjectConcern(rule, commits[1], { range: [0, 3] }),
+				subjectConcern(rule, commits[3], { range: [1, 9] }),
+				subjectConcern(rule, commits[5], { range: [0, 7] }),
 			])
 		})
 	})

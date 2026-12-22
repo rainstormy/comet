@@ -68,8 +68,8 @@ describe.each`
 
 			it("raises concerns about the blocks of excessive whitespace characters", () => {
 				expect(actualConcerns).toEqual<Concerns>([
-					...subjectConcerns(rule, commit.sha, props.expectedSubjectRanges),
-					...bodyLineConcerns(rule, commit.sha, props.expectedBodyLineRanges),
+					...subjectConcerns(rule, commit, props.expectedSubjectRanges),
+					...bodyLineConcerns(rule, commit, props.expectedBodyLineRanges),
 				])
 			})
 		})
@@ -144,14 +144,14 @@ describe("when verifying a set of multiple commits and some commits contain exce
 
 		it("raises concerns about all blocks of excessive whitespace characters", () => {
 			expect(actualConcerns).toEqual<Concerns>([
-				subjectConcern(rule, commits[1].sha, { range: [0, 3] }),
-				subjectConcern(rule, commits[2].sha, { range: [22, 23] }),
-				bodyLineConcern(rule, commits[3].sha, { lineNumber: 1, range: [8, 10] }),
-				bodyLineConcern(rule, commits[3].sha, { lineNumber: 3, range: [16, 18] }),
-				bodyLineConcern(rule, commits[3].sha, { lineNumber: 3, range: [41, 44] }),
-				subjectConcern(rule, commits[4].sha, { range: [0, 1] }),
-				subjectConcern(rule, commits[4].sha, { range: [4, 6] }),
-				bodyLineConcern(rule, commits[4].sha, { lineNumber: 1, range: [5, 7] }),
+				subjectConcern(rule, commits[1], { range: [0, 3] }),
+				subjectConcern(rule, commits[2], { range: [22, 23] }),
+				bodyLineConcern(rule, commits[3], { lineNumber: 1, range: [8, 10] }),
+				bodyLineConcern(rule, commits[3], { lineNumber: 3, range: [16, 18] }),
+				bodyLineConcern(rule, commits[3], { lineNumber: 3, range: [41, 44] }),
+				subjectConcern(rule, commits[4], { range: [0, 1] }),
+				subjectConcern(rule, commits[4], { range: [4, 6] }),
+				bodyLineConcern(rule, commits[4], { lineNumber: 1, range: [5, 7] }),
 			])
 		})
 	})

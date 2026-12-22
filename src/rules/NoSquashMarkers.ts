@@ -116,7 +116,7 @@ export function* noSquashMarkers(
 		if (firstSquashToken) {
 			const lastSquashToken = commit.subject.findLast(isToken("squash")) ?? firstSquashToken
 
-			yield subjectConcern(rule, commit.sha, {
+			yield subjectConcern(rule, commit, {
 				range: rangeBetween(firstSquashToken.range, lastSquashToken.range),
 			})
 		}

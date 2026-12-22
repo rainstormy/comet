@@ -45,7 +45,7 @@ describe.each`
 
 			it("raises a concern about the author's email address", () => {
 				expect(actualConcerns).toEqual<Concerns>([
-					userIdentityConcern(rule, commit.sha, { field: "author:email" }),
+					userIdentityConcern(rule, commit, { field: "author:email" }),
 				])
 			})
 		})
@@ -106,10 +106,10 @@ describe("when verifying a set of multiple commits and some commits have author 
 
 		it("raises concerns about the commits with invalid author email addresses", () => {
 			expect(actualConcerns).toEqual<Concerns>([
-				userIdentityConcern(rule, commits[0].sha, { field: "author:email" }),
-				userIdentityConcern(rule, commits[1].sha, { field: "author:email" }),
-				userIdentityConcern(rule, commits[4].sha, { field: "author:email" }),
-				userIdentityConcern(rule, commits[5].sha, { field: "author:email" }),
+				userIdentityConcern(rule, commits[0], { field: "author:email" }),
+				userIdentityConcern(rule, commits[1], { field: "author:email" }),
+				userIdentityConcern(rule, commits[4], { field: "author:email" }),
+				userIdentityConcern(rule, commits[5], { field: "author:email" }),
 			])
 		})
 	})
@@ -190,7 +190,7 @@ describe.each`
 
 		it("ignores the blank patterns and enforces the valid pattern", () => {
 			expect(actualConcerns).toEqual<Concerns>([
-				userIdentityConcern(rule, rejectedCommit.sha, { field: "author:email" }),
+				userIdentityConcern(rule, rejectedCommit, { field: "author:email" }),
 			])
 		})
 	},

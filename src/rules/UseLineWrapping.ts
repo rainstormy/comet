@@ -167,7 +167,7 @@ export function* useLineWrapping(
 			)
 
 			if (overflowRange !== null) {
-				yield bodyLineConcern(rule, commit.sha, { lineNumber, range: overflowRange })
+				yield bodyLineConcern(rule, commit, { lineNumber, range: overflowRange })
 			}
 		}
 	}

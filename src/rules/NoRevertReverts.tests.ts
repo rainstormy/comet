@@ -35,7 +35,7 @@ describe.each`
 
 			it("raises a concern about the revert marker", () => {
 				expect(actualConcerns).toEqual<Concerns>([
-					subjectConcern(rule, commit.sha, { range: props.expectedRange }),
+					subjectConcern(rule, commit, { range: props.expectedRange }),
 				])
 			})
 		})
@@ -139,10 +139,10 @@ describe("when verifying a set of multiple commits and some commits have revert 
 
 		it("raises concerns about the commits with double revert markers", () => {
 			expect(actualConcerns).toEqual<Concerns>([
-				subjectConcern(rule, commits[0].sha, { range: [0, 14] }),
-				subjectConcern(rule, commits[3].sha, { range: [8, 22] }),
-				subjectConcern(rule, commits[5].sha, { range: [1, 15] }),
-				subjectConcern(rule, commits[6].sha, { range: [0, 22] }),
+				subjectConcern(rule, commits[0], { range: [0, 14] }),
+				subjectConcern(rule, commits[3], { range: [8, 22] }),
+				subjectConcern(rule, commits[5], { range: [1, 15] }),
+				subjectConcern(rule, commits[6], { range: [0, 22] }),
 			])
 		})
 	})

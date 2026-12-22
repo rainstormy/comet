@@ -179,7 +179,7 @@ export function* useImperativeSubjects(
 
 			// Accept 'do', but reject 'do not' unless whitelisted, regardless of whether 'do' is whitelisted.
 			if (nextToken?.value.toLowerCase() === "not" && !whitelist.has("do not")) {
-				yield subjectConcern(rule, commit.sha, { range: [firstToken.range[0], nextToken.range[1]] })
+				yield subjectConcern(rule, commit, { range: [firstToken.range[0], nextToken.range[1]] })
 			}
 
 			continue
@@ -189,7 +189,7 @@ export function* useImperativeSubjects(
 			firstToken.type !== "word" ||
 			!(whitelist.has(canonicalFirstWord) || isImperativeVerb(canonicalFirstWord))
 		) {
-			yield subjectConcern(rule, commit.sha, { range: firstToken.range })
+			yield subjectConcern(rule, commit, { range: firstToken.range })
 		}
 	}
 }

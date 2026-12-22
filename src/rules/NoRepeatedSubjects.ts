@@ -142,7 +142,7 @@ export function* noRepeatedSubjects(
 			.toLowerCase()
 
 		if (previousSubjects.has(canonicalSubject) && !commit.isMergeCommit) {
-			yield commitConcern(rule, commit.sha)
+			yield commitConcern(rule, commit)
 		}
 
 		previousSubjects.add(canonicalSubject)

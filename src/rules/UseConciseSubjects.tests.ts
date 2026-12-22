@@ -57,7 +57,7 @@ describe.each`
 
 			it("raises a concern about the characters that exceed the limit", () => {
 				expect(actualConcerns).toEqual<Concerns>([
-					subjectConcern(rule, commit.sha, { range: props.expectedRange20 }),
+					subjectConcern(rule, commit, { range: props.expectedRange20 }),
 				])
 			})
 		})
@@ -67,7 +67,7 @@ describe.each`
 
 			it("raises a concern about the characters that exceed the limit", () => {
 				expect(actualConcerns).toEqual<Concerns>([
-					subjectConcern(rule, commit.sha, { range: props.expectedRange50 }),
+					subjectConcern(rule, commit, { range: props.expectedRange50 }),
 				])
 			})
 		})
@@ -77,7 +77,7 @@ describe.each`
 
 			it("raises a concern about the characters that exceed the limit", () => {
 				expect(actualConcerns).toEqual<Concerns>([
-					subjectConcern(rule, commit.sha, { range: props.expectedRange72 }),
+					subjectConcern(rule, commit, { range: props.expectedRange72 }),
 				])
 			})
 		})
@@ -116,7 +116,7 @@ describe.each`
 
 			it("raises a concern about the characters that exceed the limit", () => {
 				expect(actualConcerns).toEqual<Concerns>([
-					subjectConcern(rule, commit.sha, { range: props.expectedRange20 }),
+					subjectConcern(rule, commit, { range: props.expectedRange20 }),
 				])
 			})
 		})
@@ -126,7 +126,7 @@ describe.each`
 
 			it("raises a concern about the characters that exceed the limit", () => {
 				expect(actualConcerns).toEqual<Concerns>([
-					subjectConcern(rule, commit.sha, { range: props.expectedRange50 }),
+					subjectConcern(rule, commit, { range: props.expectedRange50 }),
 				])
 			})
 		})
@@ -170,7 +170,7 @@ describe.each`
 
 			it("raises a concern about the characters that exceed the limit", () => {
 				expect(actualConcerns).toEqual<Concerns>([
-					subjectConcern(rule, commit.sha, { range: props.expectedRange20 }),
+					subjectConcern(rule, commit, { range: props.expectedRange20 }),
 				])
 			})
 		})
@@ -180,7 +180,7 @@ describe.each`
 
 			it("raises a concern about the characters that exceed the limit", () => {
 				expect(actualConcerns).toEqual<Concerns>([
-					subjectConcern(rule, commit.sha, { range: props.expectedRange50 }),
+					subjectConcern(rule, commit, { range: props.expectedRange50 }),
 				])
 			})
 		})
@@ -228,7 +228,7 @@ describe.each`
 
 			it("raises a concern about the characters that exceed the limit", () => {
 				expect(actualConcerns).toEqual<Concerns>([
-					subjectConcern(rule, commit.sha, { range: props.expectedRange20 }),
+					subjectConcern(rule, commit, { range: props.expectedRange20 }),
 				])
 			})
 		})
@@ -415,14 +415,14 @@ describe("when verifying a set of multiple commits and some commits have long su
 
 		it("raises concerns about the commits whose subjects exceed 20 characters", () => {
 			expect(actualConcerns).toEqual<Concerns>([
-				subjectConcern(rule, commits[0].sha, { range: [20, 52] }),
-				subjectConcern(rule, commits[1].sha, { range: [20, 24] }),
-				subjectConcern(rule, commits[3].sha, { range: [20, 67] }),
-				subjectConcern(rule, commits[5].sha, { range: [24, 33] }),
-				subjectConcern(rule, commits[7].sha, { range: [20, 75] }),
-				subjectConcern(rule, commits[8].sha, { range: [20, 28] }),
-				subjectConcern(rule, commits[10].sha, { range: [89, 99] }),
-				subjectConcern(rule, commits[11].sha, { range: [20, 76] }),
+				subjectConcern(rule, commits[0], { range: [20, 52] }),
+				subjectConcern(rule, commits[1], { range: [20, 24] }),
+				subjectConcern(rule, commits[3], { range: [20, 67] }),
+				subjectConcern(rule, commits[5], { range: [24, 33] }),
+				subjectConcern(rule, commits[7], { range: [20, 75] }),
+				subjectConcern(rule, commits[8], { range: [20, 28] }),
+				subjectConcern(rule, commits[10], { range: [89, 99] }),
+				subjectConcern(rule, commits[11], { range: [20, 76] }),
 			])
 		})
 	})
@@ -432,9 +432,9 @@ describe("when verifying a set of multiple commits and some commits have long su
 
 		it("raises concerns about the commits whose subjects exceed 50 characters", () => {
 			expect(actualConcerns).toEqual<Concerns>([
-				subjectConcern(rule, commits[0].sha, { range: [50, 52] }),
-				subjectConcern(rule, commits[7].sha, { range: [50, 75] }),
-				subjectConcern(rule, commits[11].sha, { range: [50, 76] }),
+				subjectConcern(rule, commits[0], { range: [50, 52] }),
+				subjectConcern(rule, commits[7], { range: [50, 75] }),
+				subjectConcern(rule, commits[11], { range: [50, 76] }),
 			])
 		})
 	})
@@ -444,8 +444,8 @@ describe("when verifying a set of multiple commits and some commits have long su
 
 		it("raises concerns about the commits whose subjects exceed 72 characters", () => {
 			expect(actualConcerns).toEqual<Concerns>([
-				subjectConcern(rule, commits[7].sha, { range: [72, 75] }),
-				subjectConcern(rule, commits[11].sha, { range: [72, 76] }),
+				subjectConcern(rule, commits[7], { range: [72, 75] }),
+				subjectConcern(rule, commits[11], { range: [72, 76] }),
 			])
 		})
 	})
