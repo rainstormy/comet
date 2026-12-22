@@ -1,6 +1,7 @@
 import { defineOxfmtConfig } from "@rainstormy/presets-web/oxfmt"
 import { defineOxlintConfig, oxlintRestrictedImportPatterns } from "@rainstormy/presets-web/oxlint"
 import { defineConfig } from "vite-plus"
+import packagejson from "./package.json" with { type: "json" }
 
 const bundledDependencies = ["ansis", "strip-json-comments", "valibot"]
 
@@ -58,13 +59,39 @@ export default defineConfig({
 	pack: [
 		{
 			entry: "src/main-cli.ts",
-			minify: { compress: true },
-			deps: { alwaysBundle: bundledDependencies, onlyBundle: bundledDependencies },
+			minify: {
+				compress: true,
+			},
+			inputOptions: {
+				optimization: {
+					inlineConst: { mode: "all" },
+				},
+			},
+			deps: {
+				alwaysBundle: bundledDependencies,
+				onlyBundle: bundledDependencies,
+			},
+			define: {
+				BUILD_PACKAGE_VERSION: JSON.stringify(packagejson.version),
+			},
 		},
 		{
 			entry: "src/main-gha.ts",
-			minify: { compress: true },
-			deps: { alwaysBundle: bundledDependencies, onlyBundle: bundledDependencies },
+			minify: {
+				compress: true,
+			},
+			inputOptions: {
+				optimization: {
+					inlineConst: { mode: "all" },
+				},
+			},
+			deps: {
+				alwaysBundle: bundledDependencies,
+				onlyBundle: bundledDependencies,
+			},
+			define: {
+				BUILD_PACKAGE_VERSION: JSON.stringify(packagejson.version),
+			},
 		},
 	],
 

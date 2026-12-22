@@ -1,27 +1,37 @@
 import { link } from "ansis"
 import { beforeEach, describe, expect, it } from "vitest"
-import type { RuleKey } from "#configurations/RulesetConfiguration.ts"
+import { ALL_RULE_KEYS, type RuleKey } from "#configurations/RulesetConfiguration.ts"
 import { ruleLink } from "#rules/reports/RuleLink.ts"
 import { mockPackageVersion } from "#utilities/package/Package.fakes.ts"
-
-beforeEach(() => {
-	mockPackageVersion("3.4.5-beta.2")
-})
+import type { SemanticVersionString } from "#utilities/SemanticVersion.ts"
+import { capitalise } from "#utilities/Strings.ts"
 
 describe.each`
-	rule                  | expectedUrl
-	${"noSquashMarkers"}  | ${"https://github.com/rainstormy/comet/blob/v3.4.5-beta.2/docs/rules/NoSquashMarkers.md"}
-	${"useSignedCommits"} | ${"https://github.com/rainstormy/comet/blob/v3.4.5-beta.2/docs/rules/UseSignedCommits.md"}
-`("when linking to $rule", (props: { rule: RuleKey; expectedUrl: string }) => {
-	it("embeds a clickable OSC 8 hyperlink into the rule key by default", () => {
-		expect(ruleLink(props.rule)).toBe(link(props.expectedUrl, `(${props.rule})`))
-	})
+	packageVersion
+	${"1.0.0"}
+	${"2.1.6"}
+	${"3.4.5-beta.2"}
+`(
+	"when the package version is $packageVersion",
+	(props: { packageVersion: SemanticVersionString }) => {
+		beforeEach(() => {
+			mockPackageVersion(props.packageVersion)
+		})
 
-	it("embeds a clickable OSC 8 hyperlink into the rule key in the 'hyperlink' style", () => {
-		expect(ruleLink(props.rule, "hyperlink")).toBe(link(props.expectedUrl, `(${props.rule})`))
-	})
+		describe.each(ALL_RULE_KEYS)(
+			"and there is a link to the rule documentation of '%s'",
+			(rule: RuleKey) => {
+				const expectedUrl = `https://github.com/rainstormy/comet/blob/v${props.packageVersion}/docs/rules/${capitalise(rule)}.md`
 
-	it("prints the rule key and documentation URL as plain text in the 'plain' style", () => {
-		expect(ruleLink(props.rule, "plain")).toBe(`(${props.rule}) ${props.expectedUrl}`)
-	})
-})
+				it("embeds a clickable OSC 8 hyperlink into the rule key in the 'hyperlink' style, which is the default", () => {
+					expect(ruleLink(rule, "hyperlink")).toBe(link(expectedUrl, `(${rule})`))
+					expect(ruleLink(rule)).toBe(ruleLink(rule, "hyperlink"))
+				})
+
+				it("prints the rule key and documentation URL as plain text in the 'plain' style", () => {
+					expect(ruleLink(rule, "plain")).toBe(`(${rule}) ${expectedUrl}`)
+				})
+			},
+		)
+	},
+)

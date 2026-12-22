@@ -37,6 +37,10 @@ export const RULESET_CONFIGURATION_SCHEMA = v.strictObject({
 	useSignedCommits: EMPTY_RULE_CONFIGURATION,
 })
 
+export const ALL_RULE_KEYS = Object.keys(
+	RULESET_CONFIGURATION_SCHEMA.entries,
+) as ReadonlyArray<RuleKey>
+
 // oxlint-disable-next-line typescript/explicit-function-return-type -- Rely on type inference for Valibot schemas.
 function ruleConfiguration<Options extends v.ObjectEntries>(options: Options) {
 	return v.strictObject({ level: RULE_LEVEL_SCHEMA, options: v.strictObject(options) })

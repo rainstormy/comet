@@ -58,6 +58,7 @@ Insert the rule key or function into the existing alphabetically ordered lists f
 - `DEFAULT_RULESET_CONFIGURATION`  in `src/configurations/defaults/DefaultRulesetConfiguration.ts`.
 - `emptyRulesetConfiguration` (always set to `off`) and `fakeRulesetConfiguration` (only if it needs special handling) in `src/configurations/GetConfiguration.fakes.ts`.
 - `mapCommitsToConcerns` in `src/rules/concerns/Concern.ts`.
+- `ruleDocsUrl` in `src/rules/reports/RuleLink.ts`: Add a `case` in alphabetical order that returns the complete documentation URL as a string literal, for example `` `https://github.com/rainstormy/comet/blob/v${PACKAGE_VERSION}/docs/rules/NoTypos.md` ``. Never construct the URL from string fragments.
 - Relevant concerns in `src/rules/concerns/`, depending on the scope and intent of the rule.
 
 ## Step 3: Specify rule options
