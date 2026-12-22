@@ -37,7 +37,7 @@ catalog:
 
   # The official 'tsc' CLI for TypeScript, including the language service (LSP) and Go-powered compiler (tsgo).
   # https://www.typescriptlang.org
-  typescript: 7.0.2
+  typescript: 7.1.2
 
   # Valibot provides type-safe data validation.
   # https://valibot.dev
