@@ -5,6 +5,8 @@ This file documents all notable changes to this project.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0), and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ## [Unreleased]
+
+## [2.1.6] - 2026-12-22
 ### Changed
 - Require trailers after ordinary text to be preceded by a blank line unless the keys are hyphenated such as `Co-authored-by:` or `Signed-off-by:`.
 - Raise a warning in GitHub Actions when a pull request has 250 commits or more, as the GitHub REST API only returns the first 250 commits for Comet to check.
@@ -207,7 +209,8 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0), 
 - New rule: `no-trailing-punctuation-in-subject-lines`.
 - New rule: `no-unexpected-whitespace`.
 
-[unreleased]: https://github.com/rainstormy/comet/compare/v2.1.5...HEAD
+[unreleased]: https://github.com/rainstormy/comet/compare/v2.1.6...HEAD
+[2.1.6]: https://github.com/rainstormy/comet/compare/v2.1.5...v2.1.6
 [2.1.5]: https://github.com/rainstormy/comet/compare/v2.1.4...v2.1.5
 [2.1.4]: https://github.com/rainstormy/comet/compare/v2.1.3...v2.1.4
 [2.1.3]: https://github.com/rainstormy/comet/compare/v2.1.2...v2.1.3
