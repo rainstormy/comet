@@ -6,6 +6,7 @@ import type { RuleKey } from "#configurations/RulesetConfiguration.ts"
 import { bodyLineConcern, bodyLineConcerns } from "#rules/concerns/BodyLineConcern.ts"
 import { type Concerns, mapCommitsToConcerns } from "#rules/concerns/Concern.ts"
 import { subjectConcern, subjectConcerns } from "#rules/concerns/SubjectConcern.ts"
+import { noExcessiveWhitespace } from "#rules/NoExcessiveWhitespace.ts"
 import type { CharacterRange } from "#types/CharacterRange.ts"
 import type { Vector } from "#types/Vector.ts"
 
@@ -189,6 +190,25 @@ describe("when verifying a set of multiple commits and no commits contain excess
 
 		it("does not raise any concerns", () => {
 			expect(actualConcerns).toEqual<Concerns>([])
+		})
+	})
+})
+
+describe.each`
+	subject
+	${" "}
+	${"  "}
+	${"\t"}
+`("when the subject of $subject only contains whitespace", (props: { subject: string }) => {
+	const commit = fakeCommit({ message: props.subject })
+
+	describe("and the rule is enabled", () => {
+		const actualConcerns = [...noExcessiveWhitespace([commit], enabled)]
+
+		it("yields exactly one concern", () => {
+			expect(actualConcerns).toEqual<Concerns>([
+				subjectConcern(rule, commit, { range: [0, props.subject.length] }),
+			])
 		})
 	})
 })
