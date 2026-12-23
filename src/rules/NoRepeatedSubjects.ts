@@ -1,5 +1,5 @@
 import type { Commits } from "#commits/Commit.ts"
-import { isNotToken, isToken } from "#commits/Token.ts"
+import { isToken } from "#commits/Token.ts"
 import type { RuleKey, RulesetConfiguration } from "#configurations/RulesetConfiguration.ts"
 import { commitConcern } from "#rules/concerns/CommitConcern.ts"
 import type { Concern } from "#rules/concerns/Concern.ts"
@@ -60,7 +60,8 @@ import type { Concern } from "#rules/concerns/Concern.ts"
  *
  * ## Remarks
  *
- * It is case- and whitespace-insensitive.
+ * It is case-insensitive, disregards leading and trailing whitespace, and collapses blocks of whitespace into a single space,.
+ * Whitespace inside inline code phrases (enclosed in backticks) remains significant.
  *
  * The following kinds of commits are always accepted:
  *
@@ -114,7 +115,11 @@ import type { Concern } from "#rules/concerns/Concern.ts"
  *    ```
  *
  * 4. ```
- *    Teach the kettle to apologise
+ *    Make a synchronous request
+ *    ```
+ *
+ * 5. ```
+ *    Make asynchronous request
  *    ```
  */
 export function* noRepeatedSubjects(
@@ -136,9 +141,9 @@ export function* noRepeatedSubjects(
 		}
 
 		const canonicalSubject = commit.subject
-			.filter(isNotToken("whitespace"))
-			.map((token) => token.value)
+			.map((token) => (token.type === "whitespace" ? " " : token.value))
 			.join("")
+			.trim()
 			.toLowerCase()
 
 		if (previousSubjects.has(canonicalSubject) && !commit.isMergeCommit) {

@@ -91,6 +91,56 @@ describe("when verifying a set of multiple commits and some commits have repeate
 	})
 })
 
+describe("when verifying a set of multiple commits and some subjects only differ by the presence of whitespace between words", () => {
+	const commits: Vector<Commit, 6> = [
+		fakeCommit({ message: "Make a synchronous request" }),
+		fakeCommit({ message: "Make asynchronous request" }),
+		fakeCommit({ message: "Use a symmetric cipher" }),
+		fakeCommit({ message: "Use asymmetric cipher" }),
+		fakeCommit({ message: "Add a typical test case" }),
+		fakeCommit({ message: "Add atypical test case" }),
+	]
+
+	describe("and the rule is enabled", () => {
+		const actualConcerns = mapCommitsToConcerns(commits, enabled)
+
+		it("does not raise any concerns", () => {
+			expect(actualConcerns).toEqual<Concerns>([])
+		})
+	})
+
+	describe("and the rule is disabled", () => {
+		const actualConcerns = mapCommitsToConcerns(commits, disabled)
+
+		it("does not raise any concerns", () => {
+			expect(actualConcerns).toEqual<Concerns>([])
+		})
+	})
+})
+
+describe("when verifying a set of multiple commits and some subjects only differ by whitespace inside inline code", () => {
+	const commits: Vector<Commit, 2> = [
+		fakeCommit({ message: "Format `a  b`" }),
+		fakeCommit({ message: "Format `a b`" }),
+	]
+
+	describe("and the rule is enabled", () => {
+		const actualConcerns = mapCommitsToConcerns(commits, enabled)
+
+		it("does not raise any concerns", () => {
+			expect(actualConcerns).toEqual<Concerns>([])
+		})
+	})
+
+	describe("and the rule is disabled", () => {
+		const actualConcerns = mapCommitsToConcerns(commits, disabled)
+
+		it("does not raise any concerns", () => {
+			expect(actualConcerns).toEqual<Concerns>([])
+		})
+	})
+})
+
 describe("when verifying a set of multiple commits and merge commits have repeated subjects", () => {
 	const commits: Vector<Commit, 9> = [
 		fakeCommit({ message: "upgrade the snack dispenser" }),

@@ -5,6 +5,8 @@ This file documents all notable changes to this project.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0), and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ## [Unreleased]
+### Changed
+- `noRepeatedSubjects`: Accept subjects that only differ from a previous subject by the presence of whitespace between words, e.g. `Make a synchronous request` and `Make asynchronous request`.
 
 ## [2.1.6] - 2026-12-22
 ### Changed
