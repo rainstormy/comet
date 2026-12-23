@@ -121,7 +121,7 @@ export function* noExcessiveWhitespace(
 			yield subjectConcern(rule, commit, { range: token.range })
 		}
 
-		if (lastToken?.type === "whitespace") {
+		if (lastToken?.type === "whitespace" && lastToken !== firstToken) {
 			yield subjectConcern(rule, commit, { range: lastToken.range })
 		}
 
