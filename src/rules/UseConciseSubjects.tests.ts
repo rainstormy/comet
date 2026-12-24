@@ -100,8 +100,11 @@ describe.each`
 	${"Resolve memory issues to make the code work better than it did last year"} | ${[20, 72]}     | ${[50, 72]}
 	${"Increase the request timeout of the slow endpoint to 3000000 ms"}          | ${[20, 63]}     | ${[50, 63]}
 	${"Hide avatars of defaced accounts from the public leaderboard page"}        | ${[20, 65]}     | ${[50, 65]}
-	${"Celebrate the release of the new robot butler 🎉🎉🎉"}                     | ${[20, 52]}     | ${[50, 52]}
-	${"Celebrate the release of the new robot butlers 🎉🎉🎉"}                    | ${[20, 53]}     | ${[49, 53]}
+	${"Adopt a family of ducks to debug the login page 🦆🦆🦆"}                   | ${[20, 54]}     | ${[52, 54]}
+	${"Persuade the vending machine to accept cheese 🧀🧀🧀🧀🧀🧀"}               | ${[20, 58]}     | ${[54, 58]}
+	${"🚀 Launch the guinea pigs into a very low orbit after tea"}                | ${[21, 57]}     | ${[51, 57]}
+	${"Rename the 𝒳 and 𝒴 axes of the wobbly jellyfish chart"}                    | ${[22, 55]}     | ${[52, 55]}
+	${"Let the pastry chefs vote on the database schema 👨‍🍳👩‍🍳"}                    | ${[20, 59]}     | ${[52, 59]}
 `(
 	"when the subject of $subject exceeds 50 characters, but not 72 characters",
 	(props: {
@@ -133,6 +136,46 @@ describe.each`
 
 		describe("and the rule is enabled with a maximum length of 72 characters", () => {
 			const actualConcerns = mapCommitsToConcerns([commit], enabled72)
+
+			it("does not raise any concerns", () => {
+				expect(actualConcerns).toEqual<Concerns>([])
+			})
+		})
+
+		describe("and the rule is disabled", () => {
+			const actualConcerns = mapCommitsToConcerns([commit], disabled)
+
+			it("does not raise any concerns", () => {
+				expect(actualConcerns).toEqual<Concerns>([])
+			})
+		})
+	},
+)
+
+describe.each`
+	subject                                                                                                                                             | expectedRange20
+	${"Knit tiny sweaters for the chilly cacti 🌵🧶🌵🧶🌵🧶🌵🧶🌵🧶"}                                                                                   | ${[20, 60]}
+	${"Fly the flags 🇩🇰🇯🇵🇧🇷🇨🇦 above the snack drawer"}                                                                                                  | ${[26, 53]}
+	${"High-five the night shift 👍🏽👍🏿👍🏻 for the hotfix"}                                                                                                | ${[20, 53]}
+	${"Send the lonely octopus some love \u2764\uFE0F\u2764\uFE0F\u2764\uFE0F\u2764\uFE0F\u2764\uFE0F\u2764\uFE0F\u2764\uFE0F\u2764\uFE0F\u2764\uFE0F"} | ${[20, 51]}
+	${"Serve cre\u0300me bru\u0302le\u0301e and souffle\u0301 to the grumpy jury"}                                                                      | ${[23, 53]}
+`(
+	"when the subject of $subject fits within 50 characters, but not 50 UTF-16 code units",
+	(props: { subject: string; expectedRange20: CharacterRange }) => {
+		const commit = fakeCommit({ message: props.subject })
+
+		describe("and the rule is enabled with a maximum length of 20 characters", () => {
+			const actualConcerns = mapCommitsToConcerns([commit], enabled20)
+
+			it("raises a concern about the characters that exceed the limit", () => {
+				expect(actualConcerns).toEqual<Concerns>([
+					subjectConcern(rule, commit, { range: props.expectedRange20 }),
+				])
+			})
+		})
+
+		describe("and the rule is enabled with a maximum length of 50 characters", () => {
+			const actualConcerns = mapCommitsToConcerns([commit], enabled50)
 
 			it("does not raise any concerns", () => {
 				expect(actualConcerns).toEqual<Concerns>([])

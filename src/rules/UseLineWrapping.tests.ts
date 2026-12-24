@@ -44,7 +44,9 @@ describe.each`
 	${"Audit the release breadcrumb\n\nRead https://github.com/rainstormy/comet/pull/42 before lunch while robots nap beside the sleepy console after midnight.\nSee https://docs.github.com/en/rest while the release captain checks every quiet corner before sunrise.\nShort note.\n\n```text\nhttps://example.com/a/very/long/fenced/path that the robot archives without complaint\nThe fenced example may continue for another line without raising a concern.\n```"} | ${[{ lineNumber: 1, range: [63, 120] }, { lineNumber: 2, range: [51, 103] }]}                                   | ${[{ lineNumber: 1, range: [93, 120] }, { lineNumber: 2, range: [81, 103] }]}  | ${[{ lineNumber: 1, range: [115, 120] }]}
 	${"Document the adapter notes\n\nDocument the `RapidTransportService` adapter while the migration crew checks every quiet corner before midnight.\nThe `ReleaseLedger` parser records every button click for later inspection before sunrise.\nShort note.\n\n```markdown\n- `this` long fenced line remains outside the prose calculation.\nA second fenced line keeps the example delightfully verbose.\n```"}                                                        | ${[{ lineNumber: 1, range: [43, 112] }, { lineNumber: 2, range: [35, 90] }]}                                    | ${[{ lineNumber: 1, range: [73, 112] }, { lineNumber: 2, range: [65, 90] }]}   | ${[{ lineNumber: 1, range: [95, 112] }, { lineNumber: 2, range: [87, 90] }]}
 	${"#42 Preserve the audit breadcrumb\n\nRead https://github.com/rainstormy/comet/pull/42 and keep the `ReleaseLedger` adapter available while the robots inspect the quiet archive before sunrise.\nUse `--dry-run` with https://docs.example.com/ops before the midnight deployment, then check the logs again.\nShort note.\n\n```shell\ncomet --help --verbose --explain-everything\nanother fenced line keeps the robot documentation cheerful.\n```"}              | ${[{ lineNumber: 1, range: [78, 154] }, { lineNumber: 2, range: [59, 108] }]}                                   | ${[{ lineNumber: 1, range: [108, 154] }, { lineNumber: 2, range: [89, 108] }]} | ${[{ lineNumber: 1, range: [130, 154] }]}
-	${"Teach the printer some manners\n\nThe office printer finally learned to print in colour after a catnap 🎉🎉\nThe robot butler now pours coffee without spilling a single droplet 🎉🎉"}                                                                                                                                                                                                                                                                              | ${[{ lineNumber: 1, range: [20, 73] }, { lineNumber: 2, range: [20, 72] }]}                                     | ${[{ lineNumber: 1, range: [50, 73] }, { lineNumber: 2, range: [50, 72] }]}    | ${[{ lineNumber: 1, range: [71, 73] }]}
+	${"Adopt a rescue goose\n\nThe goose 🪿 has been promoted to head of security and guards every door 🚪🔑\nIts honking replaces the alarm 🔔🔔🔔 so nobody dares to merge on Fridays."}                                                                                                                                                                                                                                                                                  | ${[{ lineNumber: 1, range: [21, 77] }, { lineNumber: 2, range: [20, 74] }]}                                     | ${[{ lineNumber: 1, range: [51, 77] }, { lineNumber: 2, range: [53, 74] }]}    | ${[{ lineNumber: 1, range: [73, 77] }]}
+	${"Rewrite the cafeteria menu\n\nDescribe the soup with far more enthusiasm than it could possibly deserve 👨‍🍳"}                                                                                                                                                                                                                                                                                                                                                         | ${[{ lineNumber: 1, range: [20, 79] }]}                                                                         | ${[{ lineNumber: 1, range: [50, 79] }]}                                        | ${[{ lineNumber: 1, range: [72, 79] }]}
+	${"Digitise the family cookbook\n\nGrandma's recipe \u2764\uFE0F calls for three lemons, a whisk, and heaps of patience"}                                                                                                                                                                                                                                                                                                                                               | ${[{ lineNumber: 1, range: [21, 74] }]}                                                                         | ${[{ lineNumber: 1, range: [51, 74] }]}                                        | ${[{ lineNumber: 1, range: [73, 74] }]}
 `(
 	"when the commit message of $message contains body lines that exceed 72 characters",
 	(props: {
@@ -247,6 +249,34 @@ describe.each`
 				})
 			},
 		)
+
+		describe("and the rule is disabled", () => {
+			const actualConcerns = mapCommitsToConcerns([commit], disabled)
+
+			it("does not raise any concerns", () => {
+				expect(actualConcerns).toEqual<Concerns>([])
+			})
+		})
+	},
+)
+
+describe.each`
+	message
+	${"Winterise the yeti's cabin\n\nThe yeti signed the lease 🏔\uFE0F and moved its snow globes in before winter 🔮"}
+	${"Automate the office band\n\nThe accordion solo now plays whenever the nightly build turns green 🪗🎶🎶"}
+	${"Quieten the barnyard\n\nIts honking replaces the alarm 🔔🔔🔔 so nobody dares to merge on Fridays."}
+`(
+	"when the commit message of $message contains body lines that fit within 72 characters, but not 72 UTF-16 code units",
+	(props: { message: string }) => {
+		const commit = fakeCommit({ message: props.message })
+
+		describe("and the rule is enabled with a maximum length of 72 characters", () => {
+			const actualConcerns = mapCommitsToConcerns([commit], enabled72)
+
+			it("does not raise any concerns", () => {
+				expect(actualConcerns).toEqual<Concerns>([])
+			})
+		})
 
 		describe("and the rule is disabled", () => {
 			const actualConcerns = mapCommitsToConcerns([commit], disabled)

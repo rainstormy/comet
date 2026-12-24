@@ -1,5 +1,6 @@
 import type { CharacterRange } from "#types/CharacterRange.ts"
 import type { NonEmptyArray } from "#utilities/Arrays.ts"
+import { codePointLength, codeUnitOffset } from "#utilities/Strings.ts"
 
 const ALPHANUMERIC_REGEX = /[\p{L}\p{N}]/u
 
@@ -106,39 +107,27 @@ export function tokenRangeEnd(tokens: Tokens): number {
 /**
  * Returns the character range of the part of the given tokens that exceeds the given maximum length,
  * or null if the tokens fit within the maximum length.
+ *
+ * The returned character range consists of UTF-16 indices, but the maximum length counts Unicode code points,
+ * i.e. astral characters such as emoji count as 1 instead of 2 UTF-16 code units.
  */
 export function tokenOverflowRange(tokens: Tokens, maxLength: number): CharacterRange | null {
-	let length = 0
-	let overflowStart: number | null = null
-	let overflowEnd = 0
+	let remainingLength = maxLength
 
 	for (const token of tokens) {
-		length += token.value.length
+		const length = codePointLength(token.value)
 
-		if (length > maxLength) {
-			if (overflowStart === null) {
-				const offset = maxLength - length + token.value.length
-				overflowStart = token.range[0] + codePointBoundary(token.value, offset)
-			}
-			overflowEnd = token.range[1]
+		if (length > remainingLength) {
+			const overflowStart = token.range[0] + codeUnitOffset(token.value, remainingLength)
+			return [overflowStart, tokenRangeEnd(tokens)]
 		}
+
+		remainingLength -= length
 	}
 
-	return overflowStart !== null ? [overflowStart, overflowEnd] : null
+	return null
 }
 
 export function isAlphanumericToken(token: Token): boolean {
 	return ALPHANUMERIC_REGEX.test(token.value)
-}
-
-/**
- * Moves the offset back by one UTF-16 code unit if it points to the middle of a surrogate pair, i.e. an astral character such as an emoji.
- */
-function codePointBoundary(value: string, offset: number): number {
-	const firstAstralCodePoint = 0x10000 // U+10000 is the first astral code point.
-
-	const precedingCodePoint = value.codePointAt(offset - 1) ?? 0
-	const isMiddleOfSurrogatePair = precedingCodePoint >= firstAstralCodePoint
-
-	return isMiddleOfSurrogatePair ? offset - 1 : offset
 }
