@@ -126,16 +126,18 @@ describe.each`
 )
 
 describe.each`
-	invalidArgs                                      | expectedError
-	${["-c"]}                                        | ${"Unknown option '-c'"}
-	${["--check"]}                                   | ${"Unknown option '--check'"}
-	${["--skip-commits"]}                            | ${"Unknown option '--skip-commits'"}
-	${["--config"]}                                  | ${"'--config' requires at least 1 argument, but got 0"}
-	${["--config", "--config"]}                      | ${"'--config' requires at least 1 argument, but got 0"}
-	${["--config", "--skip-missing-configs"]}        | ${"'--config' requires at least 1 argument, but got 0"}
-	${["--default-branch"]}                          | ${"'--default-branch' requires exactly 1 argument, but got 0"}
-	${["--default-branch", "main", "origin/master"]} | ${"'--default-branch' requires exactly 1 argument, but got 2"}
-	${["--skip-missing-configs", "unexpected"]}      | ${"'--skip-missing-configs' requires exactly 0 arguments, but got 1"}
+	invalidArgs                                         | expectedError
+	${["-c"]}                                           | ${"Unknown option '-c'"}
+	${["--check"]}                                      | ${"Unknown option '--check'"}
+	${["--skip-commits"]}                               | ${"Unknown option '--skip-commits'"}
+	${["--config"]}                                     | ${"'--config' requires at least 1 argument, but got 0"}
+	${["--config", "--config"]}                         | ${"'--config' requires at least 1 argument, but got 0"}
+	${["--config", "--skip-missing-configs"]}           | ${"'--config' requires at least 1 argument, but got 0"}
+	${["--config", "--config", "configs/team.json"]}    | ${"'--config' requires at least 1 argument, but got 0"}
+	${["--default-branch"]}                             | ${"'--default-branch' requires exactly 1 argument, but got 0"}
+	${["--default-branch", "main", "origin/master"]}    | ${"'--default-branch' requires exactly 1 argument, but got 2"}
+	${["--default-branch", "--default-branch", "main"]} | ${"'--default-branch' requires exactly 1 argument, but got 0"}
+	${["--skip-missing-configs", "unexpected"]}         | ${"'--skip-missing-configs' requires exactly 0 arguments, but got 1"}
 `(
 	"when the args are $invalidArgs",
 	(props: { invalidArgs: Array<string>; expectedError: string }) => {
@@ -246,6 +248,28 @@ describe.each`
 				})
 			},
 		)
+
+		describe("and it is provided after an existing '--default-branch' argument of a non-existing branch", () => {
+			beforeEach(async () => {
+				mockSabotagedGitLog("origin/trunk")
+				exitCode = await commandLineProgram([
+					"--default-branch",
+					"origin/trunk",
+					"--default-branch",
+					cliProps.defaultBranch,
+				])
+			})
+
+			it(`exits with ${EXIT_CODE_SUCCESS}`, () => {
+				expect(exitCode).toBe(EXIT_CODE_SUCCESS)
+			})
+
+			it("remains silent", () => {
+				expect(printMessage).not.toHaveBeenCalled()
+				expect(printCommandLineError).not.toHaveBeenCalled()
+				expect(printCommandLineWarning).not.toHaveBeenCalled()
+			})
+		})
 
 		describe("and the 'git.defaultBranch' configuration is absent", () => {
 			beforeEach(async () => {

@@ -7,6 +7,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0), 
 ## [Unreleased]
 ### Changed
 - `noRepeatedSubjects`: Accept subjects that only differ from a previous subject by the presence of whitespace between words, e.g. `Make a synchronous request` and `Make asynchronous request`.
+- Make the last `--default-branch` argument take precedence when provided multiple times in the CLI.
 
 ## [2.1.6] - 2026-12-22
 ### Changed
