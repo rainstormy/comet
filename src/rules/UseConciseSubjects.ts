@@ -66,6 +66,8 @@ import { subjectConcern } from "#rules/concerns/SubjectConcern.ts"
  * - Inline code phrases (enclosed in backticks).
  * - Issue links, e.g. `#7` and `NEOWISE-2020`.
  *
+ * The character limit counts Unicode code points: An emoji like 🎉 counts as 1 character while an emoji sequence like 👩‍💻 counts as several.
+ *
  * ## Options
  *
  * - `maxLength` (positive integer): Maximum number of characters allowed per subject. Default value: `50`.

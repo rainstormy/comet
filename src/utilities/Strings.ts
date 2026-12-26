@@ -7,6 +7,41 @@ export function decapitalise(value: string): string {
 }
 
 /**
+ * Counts the number of Unicode code points in the given string,
+ * i.e. astral characters such as emoji count as 1 instead of 2 UTF-16 code units.
+ */
+export function codePointLength(value: string): number {
+	let length = 0
+
+	for (let index = 0; index < value.length; index += countCodeUnitsAt(value, index)) {
+		length += 1
+	}
+
+	return length
+}
+
+/**
+ * Returns the UTF-16 offset after the given number of code points in the string.
+ */
+export function codeUnitOffset(value: string, count: number): number {
+	let offset = 0
+
+	for (let index = 0; index < count; index += 1) {
+		offset += countCodeUnitsAt(value, offset)
+	}
+
+	return offset
+}
+
+/**
+ * Returns the number of UTF-16 code units of the code point at the given index.
+ */
+function countCodeUnitsAt(value: string, index: number): number {
+	const firstAstralCodePoint = 0x10000 // U+10000.
+	return (value.codePointAt(index) ?? 0) >= firstAstralCodePoint ? 2 : 1
+}
+
+/**
  * Replaces each block of one of more whitespace characters with a single regular space character.
  * Hence, it collapses multiple spaces to a single space, and it replaces newlines with spaces.
  */

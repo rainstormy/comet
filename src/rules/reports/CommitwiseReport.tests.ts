@@ -1572,7 +1572,7 @@ Found 1 concern in 1 commit.`.trim(),
 	})
 })
 
-describe("when 'useConciseSubjects' has a concern about characters 50-52 of the subject with emojis", () => {
+describe("when 'useConciseSubjects' has a concern about characters 52-56 of the subject with emojis", () => {
 	const configuration = fakeConfiguration({
 		useConciseSubjects: { options: { maxLength: 50 } },
 	})
@@ -1580,18 +1580,18 @@ describe("when 'useConciseSubjects' has a concern about characters 50-52 of the 
 
 	const commit = fakeCommit({
 		sha: "3d8f06b7e1a94c25f0d7b83a6e49c1257fa0d8e6",
-		message: "Celebrate the release of the new robot butler 🎉🎉🎉",
+		message: "Teach the parrot to stop quoting the build logs 🦜🦜🦜🦜",
 	})
-	const concern = subjectConcern("useConciseSubjects", commit, { range: [50, 52] })
+	const concern = subjectConcern("useConciseSubjects", commit, { range: [52, 56] })
 
 	it("describes the rule violation in the subject", () => {
 		const actualOutput = commitwiseReport([concern], configuration)
 		expect(actualOutput).toBe(
 			`
-${grey`3d8f06b`} Celebrate the release of the new robot butler 🎉🎉🎉
-                                                          ${red`─┬`}
-            ${red`Shorten the subject to 50 characters or less. ─╯`}
-            ${red`${ruleLink("useConciseSubjects")}`}
+${grey`3d8f06b`} Teach the parrot to stop quoting the build logs 🦜🦜🦜🦜
+                                                            ${red`──┬─`}
+               ${red`Shorten the subject to 50 characters or less. ─╯`}
+               ${red`${ruleLink("useConciseSubjects")}`}
 
 Found 1 concern in 1 commit.`.trim(),
 		)
@@ -2382,7 +2382,7 @@ Found 1 concern in 1 commit.`.trim(),
 	})
 })
 
-describe("when 'useLineWrapping' has a concern about characters 71-73 of a body line with emojis", () => {
+describe("when 'useLineWrapping' has a concern about characters 73-77 of a body line with emojis", () => {
 	const configuration = fakeConfiguration({
 		useLineWrapping: { options: { maxLength: 72 } },
 	})
@@ -2391,24 +2391,24 @@ describe("when 'useLineWrapping' has a concern about characters 71-73 of a body 
 	const commit = fakeCommit({
 		sha: "e41a7c0d95b2f836a1c4e07d93b5a28f6c0e1d74",
 		message:
-			"Teach the printer some manners\n\nThe office printer finally learned to print in colour after a catnap 🎉🎉",
+			"Reward the marathon sloth\n\nThe sloth 🦥 finished the marathon and demanded a medal, a nap, and a taco 🌮",
 	})
 	const concern = bodyLineConcern("useLineWrapping", commit, {
 		lineNumber: 1,
-		range: [71, 73],
+		range: [73, 77],
 	})
 
 	it("describes the rule violation in the body line", () => {
 		const actualOutput = commitwiseReport([concern], configuration)
 		expect(actualOutput).toBe(
 			`
-${grey`e41a7c0`} Teach the printer some manners
+${grey`e41a7c0`} Reward the marathon sloth
     ${grey`╭──`}
   ${grey`1 │ `}
-${red`•`} ${grey`${bold`2`} │`} The office printer finally learned to print in colour after a catnap 🎉🎉
-    ${grey`· `}                                                                       ${red`─┬`}
-    ${grey`· `}                     ${red`Wrap message body lines at 72 characters or less. ─╯`}
-    ${grey`· `}                     ${red`${ruleLink("useLineWrapping")}`}
+${red`•`} ${grey`${bold`2`} │`} The sloth 🦥 finished the marathon and demanded a medal, a nap, and a taco 🌮
+    ${grey`· `}                                                                         ${red`──┬─`}
+    ${grey`· `}                        ${red`Wrap message body lines at 72 characters or less. ─╯`}
+    ${grey`· `}                        ${red`${ruleLink("useLineWrapping")}`}
     ${grey`╰──`}
 
 Found 1 concern in 1 commit.`.trim(),

@@ -58,6 +58,8 @@ import type { Concern } from "#rules/concerns/Concern.ts"
  * - Trailers, e.g. `Co-authored-by:`.
  * - Trailing whitespace such as two spaces for a Markdown line break.
  *
+ * The character limit counts Unicode code points: An emoji like 🎉 counts as 1 character while an emoji sequence like 👩‍💻 counts as several.
+ *
  * ## Options
  *
  * - `maxLength` (positive integer): Maximum number of characters allowed per body line. Default value: `72`.
