@@ -138,6 +138,8 @@ describe.each`
 	${["--default-branch", "main", "origin/master"]}    | ${"'--default-branch' requires exactly 1 argument, but got 2"}
 	${["--default-branch", "--default-branch", "main"]} | ${"'--default-branch' requires exactly 1 argument, but got 0"}
 	${["--skip-missing-configs", "unexpected"]}         | ${"'--skip-missing-configs' requires exactly 0 arguments, but got 1"}
+	${["main"]}                                         | ${"Unexpected argument 'main'"}
+	${["origin/develop", "--config", "a.json"]}         | ${"Unexpected argument 'origin/develop'"}
 `(
 	"when the args are $invalidArgs",
 	(props: { invalidArgs: Array<string>; expectedError: string }) => {

@@ -28,7 +28,9 @@ function parseOptionOccurrences(args: Array<string>): Array<OptionOccurrence<str
 		if (arg.startsWith("-")) {
 			currentOccurrence = { option: arg, args: [] }
 			occurrences.push(currentOccurrence)
-		} else if (currentOccurrence !== null) {
+		} else if (currentOccurrence === null) {
+			throw new InvalidConfigurationError(`Unexpected argument '${arg}'`)
+		} else {
 			currentOccurrence.args.push(arg)
 		}
 	}
