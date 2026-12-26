@@ -238,6 +238,7 @@ Example:
 Hardcode the 'from ref' of the checked commit range instead of computing it from `origin/HEAD`.
 
 The `--default-branch` CLI flag takes precedence over `git.defaultBranch`.
+If the flag is provided multiple times, the last one takes precedence.
 
 Example (range of `origin/next..HEAD`):
 

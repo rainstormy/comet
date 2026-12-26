@@ -48,7 +48,7 @@ export async function commandLineProgram(args: Array<string>): Promise<ExitCode>
 		const skipMissingConfigPaths = parsedArgs["--skip-missing-configs"] !== undefined
 
 		const configuration = await resolveConfiguration(configPaths, skipMissingConfigPaths)
-		const defaultBranch = parsedArgs["--default-branch"]?.[0] ?? configuration.git.defaultBranch
+		const defaultBranch = parsedArgs["--default-branch"]?.at(-1) ?? configuration.git.defaultBranch
 
 		const crudeCommits = await getGitBranchCrudeCommits(defaultBranch)
 		return await program(crudeCommits, configuration, { ruleLinkStyle: "hyperlink" })
@@ -121,6 +121,9 @@ ${bold`Options:`}
 
       It takes precedence over the ${magenta`git.defaultBranch`} setting in the
       configuration file.
+
+      Multiple pairs of ${magenta`--default-branch <branch>`} may be provided, in which case
+      it picks the last branch and ignores the previous ones.
 
   ${blue.bold`--help`}, ${blue.bold`-h`}
       Display this help screen and exit.
