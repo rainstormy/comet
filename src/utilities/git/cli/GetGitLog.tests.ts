@@ -13,10 +13,8 @@ describe.each`
 	(props: { fromRef: string; toRef: string }) => {
 		beforeEach(() => {
 			mockCommand(
-				`git --no-pager log --format=raw --no-color --no-show-signature --end-of-options ${props.fromRef}..${props.toRef}`,
-				{
-					output: "",
-				},
+				`git --no-pager log --format=raw --no-color --no-show-signature --encoding=UTF-8 --end-of-options ${props.fromRef}..${props.toRef}`,
+				{ output: "" },
 			)
 		})
 
@@ -30,7 +28,7 @@ describe.each`
 describe("when there is 1 commit with no parents", () => {
 	beforeEach(() => {
 		mockCommand(
-			"git --no-pager log --format=raw --no-color --no-show-signature --end-of-options origin/main..HEAD",
+			"git --no-pager log --format=raw --no-color --no-show-signature --encoding=UTF-8 --end-of-options origin/main..HEAD",
 			{
 				output: `
 commit d13efe7d13084bf4a026f74349478d40a713949e
@@ -68,7 +66,7 @@ committer Leonardo da Vinci <71091436+katanaturtle@users.noreply.github.com> 176
 describe("when there is 1 commit with a single parent", () => {
 	beforeEach(() => {
 		mockCommand(
-			"git --no-pager log --format=raw --no-color --no-show-signature --end-of-options origin/main..HEAD",
+			"git --no-pager log --format=raw --no-color --no-show-signature --encoding=UTF-8 --end-of-options origin/main..HEAD",
 			{
 				output: `
 commit 3ed87c9813318c942b8729d52b84027b584b5
@@ -103,7 +101,7 @@ committer Master Splinter <sensei@ninja-academy.com> 1769801867 -0500
 describe("when there is 1 commit with 2 parents", () => {
 	beforeEach(() => {
 		mockCommand(
-			"git --no-pager log --format=raw --no-color --no-show-signature --end-of-options origin/main..HEAD",
+			"git --no-pager log --format=raw --no-color --no-show-signature --encoding=UTF-8 --end-of-options origin/main..HEAD",
 			{
 				output: `
 commit 13441212913598c08d18d15ccc3aed86ab24a1b
@@ -142,7 +140,7 @@ committer Donatello <42069849+gogogadget@users.noreply.github.com> 1771411407 -0
 describe("when there is 1 commit with 3 parents", () => {
 	beforeEach(() => {
 		mockCommand(
-			"git --no-pager log --format=raw --no-color --no-show-signature --end-of-options origin/main..HEAD",
+			"git --no-pager log --format=raw --no-color --no-show-signature --encoding=UTF-8 --end-of-options origin/main..HEAD",
 			{
 				output: `
 commit 6bbee9b37a298f5e9140127d6363ed1d69d44f
@@ -189,7 +187,7 @@ committer Casey "Goongala" Jones <case@pizza-party.com> 1784831778 -0500
 describe("when there is 1 commit with a signature", () => {
 	beforeEach(() => {
 		mockCommand(
-			"git --no-pager log --format=raw --no-color --no-show-signature --end-of-options origin/main..HEAD",
+			"git --no-pager log --format=raw --no-color --no-show-signature --encoding=UTF-8 --end-of-options origin/main..HEAD",
 			{
 				output: `
 commit 76c79cc7bd33295c2c53aff2d1a25c9e698ab10
@@ -237,7 +235,7 @@ gpgsig -----BEGIN SSH SIGNATURE-----
 describe("when there are 5 commits", () => {
 	beforeEach(() => {
 		mockCommand(
-			"git --no-pager log --format=raw --no-color --no-show-signature --end-of-options origin/main..HEAD",
+			"git --no-pager log --format=raw --no-color --no-show-signature --encoding=UTF-8 --end-of-options origin/main..HEAD",
 			{
 				output: `
 commit 2128dcace99359e3a48329c99a4427ab9618433
@@ -370,7 +368,7 @@ gpgsig -----BEGIN PGP SIGNATURE-----
 describe("when there are 4 commits", () => {
 	beforeEach(() => {
 		mockCommand(
-			"git --no-pager log --format=raw --no-color --no-show-signature --end-of-options origin/main..HEAD",
+			"git --no-pager log --format=raw --no-color --no-show-signature --encoding=UTF-8 --end-of-options origin/main..HEAD",
 			{
 				output: `
 commit f319eba917534964b83177abaa3de4bee24ee0fd
@@ -513,7 +511,7 @@ gpgsig -----BEGIN SSH SIGNATURE-----
 describe("when there are 2 commits in a SHA-256 repository", () => {
 	beforeEach(() => {
 		mockCommand(
-			"git --no-pager log --format=raw --no-color --no-show-signature --end-of-options origin/main..HEAD",
+			"git --no-pager log --format=raw --no-color --no-show-signature --encoding=UTF-8 --end-of-options origin/main..HEAD",
 			{
 				output: `
 commit c9ba5bd214dbe62ef47d1e93ba45a5629f6d69ffd8f00207c90d1dd7c68c765c
@@ -573,16 +571,14 @@ committer Raph <theraffaelloexperience@tmnt.com> 1769800893 -0500
 describe("when the 'git log' command fails", () => {
 	beforeEach(() => {
 		mockCommand(
-			"git --no-pager log --format=raw --no-color --no-show-signature --end-of-options upstream/next..HEAD",
-			{
-				exitCode: 128,
-			},
+			"git --no-pager log --format=raw --no-color --no-show-signature --encoding=UTF-8 --end-of-options upstream/next..HEAD",
+			{ exitCode: 128 },
 		)
 	})
 
 	it("throws an error", async () => {
 		await expect(getGitLog("upstream/next", "HEAD")).rejects.toThrow(
-			"Command 'git --no-pager log --format=raw --no-color --no-show-signature --end-of-options upstream/next..HEAD' failed with exit code 128",
+			"Command 'git --no-pager log --format=raw --no-color --no-show-signature --encoding=UTF-8 --end-of-options upstream/next..HEAD' failed with exit code 128",
 		)
 	})
 })
@@ -590,10 +586,8 @@ describe("when the 'git log' command fails", () => {
 describe("when the 'from-ref' parameter contains spaces", () => {
 	beforeEach(() => {
 		mockCommand(
-			"git --no-pager log --format=raw --no-color --no-show-signature --end-of-options main --output=victim.txt ..HEAD",
-			{
-				output: "",
-			},
+			"git --no-pager log --format=raw --no-color --no-show-signature --encoding=UTF-8 --end-of-options main --output=victim.txt ..HEAD",
+			{ output: "" },
 		)
 	})
 
@@ -606,6 +600,7 @@ describe("when the 'from-ref' parameter contains spaces", () => {
 			"--format=raw",
 			"--no-color",
 			"--no-show-signature",
+			"--encoding=UTF-8",
 			"--end-of-options",
 			"main --output=victim.txt ..HEAD",
 		)
@@ -615,10 +610,8 @@ describe("when the 'from-ref' parameter contains spaces", () => {
 describe("when the 'from-ref' parameter starts with a dash", () => {
 	beforeEach(() => {
 		mockCommand(
-			"git --no-pager log --format=raw --no-color --no-show-signature --end-of-options --output=victim.txt..HEAD",
-			{
-				output: "",
-			},
+			"git --no-pager log --format=raw --no-color --no-show-signature --encoding=UTF-8 --end-of-options --output=victim.txt..HEAD",
+			{ output: "" },
 		)
 	})
 
@@ -631,6 +624,7 @@ describe("when the 'from-ref' parameter starts with a dash", () => {
 			"--format=raw",
 			"--no-color",
 			"--no-show-signature",
+			"--encoding=UTF-8",
 			"--end-of-options",
 			"--output=victim.txt..HEAD",
 		)

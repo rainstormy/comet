@@ -12,6 +12,7 @@ export async function getGitLog(fromRef: string, toRef: string): Promise<Array<G
 		"--format=raw",
 		"--no-color",
 		"--no-show-signature", // Never print signature verification results due to `log.showSignature` from the Git configuration.
+		"--encoding=UTF-8", // Match the decoding in `runCommand`, overriding `i18n.logOutputEncoding` from the Git configuration.
 		"--end-of-options", // Never interpret the following `range` argument as an option of `git log`, even if it starts with a dash.
 		range,
 	)
