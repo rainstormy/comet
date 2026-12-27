@@ -368,7 +368,7 @@ describe.each`
 		it("prints the error message raised by the local Git client", () => {
 			expect(printMessage).not.toHaveBeenCalled()
 			expect(printCommandLineError).toHaveBeenCalledExactlyOnceWith(
-				`Command 'git --no-pager log --format=raw --no-color --end-of-options ${cliProps.defaultBranch}..HEAD' failed with exit code 128`,
+				`Command 'git --no-pager log --format=raw --no-color --no-show-signature --encoding=UTF-8 --end-of-options ${cliProps.defaultBranch}..HEAD' failed with exit code 128`,
 			)
 		})
 	},
@@ -396,7 +396,7 @@ describe.each`
 		it("prints the error message raised by the local Git client", () => {
 			expect(printMessage).not.toHaveBeenCalled()
 			expect(printCommandLineError).toHaveBeenCalledExactlyOnceWith(
-				`Command 'git --no-pager log --format=raw --no-color --end-of-options ${configProps.defaultBranch}..HEAD' failed with exit code 128`,
+				`Command 'git --no-pager log --format=raw --no-color --no-show-signature --encoding=UTF-8 --end-of-options ${configProps.defaultBranch}..HEAD' failed with exit code 128`,
 			)
 		})
 	},
@@ -425,7 +425,7 @@ describe.each`
 		it("prints the error message raised by the local Git client", () => {
 			expect(printMessage).not.toHaveBeenCalled()
 			expect(printCommandLineError).toHaveBeenCalledExactlyOnceWith(
-				`Command 'git --no-pager log --format=raw --no-color --end-of-options ${configProps.defaultBranch}..HEAD' failed with exit code 128`,
+				`Command 'git --no-pager log --format=raw --no-color --no-show-signature --encoding=UTF-8 --end-of-options ${configProps.defaultBranch}..HEAD' failed with exit code 128`,
 			)
 		})
 	},
@@ -506,9 +506,10 @@ describe("when the 'git log' command raises an error", () => {
 	beforeEach(async () => {
 		mockCommand("git remote", { output: "origin" })
 		mockCommand("git rev-parse --abbrev-ref origin/HEAD", { output: "origin/main" })
-		mockCommand("git --no-pager log --format=raw --no-color --end-of-options origin/main..HEAD", {
-			exitCode: 31,
-		})
+		mockCommand(
+			"git --no-pager log --format=raw --no-color --no-show-signature --encoding=UTF-8 --end-of-options origin/main..HEAD",
+			{ exitCode: 31 },
+		)
 		exitCode = await commandLineProgram([])
 	})
 
@@ -519,7 +520,7 @@ describe("when the 'git log' command raises an error", () => {
 	it("prints the error message raised by the local Git client", () => {
 		expect(printMessage).not.toHaveBeenCalled()
 		expect(printCommandLineError).toHaveBeenCalledExactlyOnceWith(
-			"Command 'git --no-pager log --format=raw --no-color --end-of-options origin/main..HEAD' failed with exit code 31",
+			"Command 'git --no-pager log --format=raw --no-color --no-show-signature --encoding=UTF-8 --end-of-options origin/main..HEAD' failed with exit code 31",
 		)
 	})
 })

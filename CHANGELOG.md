@@ -11,6 +11,10 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0), 
 - Make the last `--default-branch` argument take precedence when provided multiple times in the CLI.
 - Reject unexpected leading CLI arguments instead of ignoring them.
 
+### Fixed
+- Skip signature verification in the CLI when `log.showSignature` is enabled in the Git configuration.
+- Decode non-ASCII commit messages correctly in the CLI when `i18n.logOutputEncoding` is not UTF-8 in the Git configuration.
+
 ## [2.1.6] - 2026-12-22
 ### Changed
 - Require trailers after ordinary text to be preceded by a blank line unless the keys are hyphenated such as `Co-authored-by:` or `Signed-off-by:`.
