@@ -5,15 +5,14 @@ import type { GitLogCommitDto } from "#utilities/git/cli/dtos/GitLogCommitDto.ts
 export async function getGitLog(fromRef: string, toRef: string): Promise<Array<GitLogCommitDto>> {
 	const range = `${fromRef}..${toRef}`
 
-	// `--no-pager` prints all output at once instead of using pagination.
-	// `--end-of-options` ensures that Git never interprets the range as an option, even if it starts with a dash.
 	const output = await runCommand(
 		"git",
-		"--no-pager",
+		"--no-pager", // Print all output at once instead of using pagination.
 		"log",
 		"--format=raw",
 		"--no-color",
-		"--end-of-options",
+		"--no-show-signature", // Never print signature verification results due to `log.showSignature` from the Git configuration.
+		"--end-of-options", // Never interpret the following `range` argument as an option of `git log`, even if it starts with a dash.
 		range,
 	)
 
