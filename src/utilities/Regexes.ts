@@ -1,14 +1,17 @@
 import { isNotBlankString, isNotEmptyString } from "#utilities/Arrays.ts"
 
 /**
- * Creates a regular expression that accepts strings satisfying at least one of the given patterns from start to end.
+ * Creates a predicate that accepts strings satisfying at least one of the given patterns from start to end.
+ * Each pattern is compiled separately to ensure that backreferences only refer to groups within the same pattern.
  * Returns `null` if every pattern is blank.
  */
-export function fullMatchRegex(patterns: Array<string>): RegExp | null {
-	const nonBlankPatterns = patterns.filter(isNotBlankString)
+export function fullRegexMatcher(patterns: Array<string>): ((value: string) => boolean) | null {
+	const regexes = patterns
+		.filter(isNotBlankString)
+		.map((pattern) => new RegExp(`^(?:${pattern})$`, "u"))
 
-	return nonBlankPatterns.length > 0
-		? new RegExp(`^(?:${regexUnion(nonBlankPatterns)})$`, "u")
+	return regexes.length > 0
+		? (value: string): boolean => regexes.some((regex) => regex.test(value))
 		: null
 }
 
