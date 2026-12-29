@@ -35,6 +35,7 @@ describe.each`
 	${"  tmnt@fastforward.com "}
 	${"baxter.stockman@fastforward.com"}
 	${"  scl@fictivecompany.com  "}
+	${"12345678+santaclaus@users.noreply.github.com.northpole.org"}
 `(
 	"when the author's email address of $authorEmail does not satisfy any of the accepted patterns",
 	(props: { authorEmail: string }) => {

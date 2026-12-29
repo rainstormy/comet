@@ -36,6 +36,9 @@ describe.each`
 	${"  tmnt@fastforward.com "}
 	${"baxter.stockman@tmnt.com"}
 	${"  scl@fictivecompany.com  "}
+	${"12345678+santaclaus@users.noreply.github.com.northpole.org"}
+	${"definitely-not-noreply@github.com"}
+	${"noreply@github.com.northpole.org"}
 `(
 	"when the committer's email address of $committerEmail does not satisfy any of the accepted patterns",
 	(props: { committerEmail: string }) => {

@@ -36,6 +36,9 @@ describe.each`
 	${"  Santa Claus  "}
 	${"dependabot"}
 	${"renovate"}
+	${"not-dependabot[bot]"}
+	${"dependabot[bot]-the-second"}
+	${"not-renovate[bot]"}
 `(
 	"when the author's name of $authorName does not satisfy any of the accepted patterns",
 	(props: { authorName: string }) => {
