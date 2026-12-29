@@ -36,6 +36,9 @@ describe.each`
 	${"  Santa Claus  "}
 	${"dependabot"}
 	${"renovate"}
+	${"not-dependabot[bot]"}
+	${"dependabot[bot]-the-second"}
+	${"not-renovate[bot]"}
 `(
 	"when the author's name of $authorName does not satisfy any of the accepted patterns",
 	(props: { authorName: string }) => {
@@ -147,6 +150,27 @@ describe("when verifying a set of multiple commits and all commits have author n
 		it("does not raise any concerns", () => {
 			expect(actualConcerns).toEqual<Concerns>([])
 		})
+	})
+})
+
+describe("when multiple configured patterns have backreferences", () => {
+	const backreferences = emptyRulesetConfiguration({
+		[rule]: {
+			level: "error",
+			options: { patterns: [String.raw`(Alice|Bob) Smith`, String.raw`([A-Z]+)-\1`] },
+		},
+	})
+	const commits: Vector<Commit, 3> = [
+		fakeCommit({ authorName: "Alice Smith" }),
+		fakeCommit({ authorName: "OPS-" }),
+		fakeCommit({ authorName: "OPS-OPS" }),
+	]
+	const actualConcerns = mapCommitsToConcerns(commits, backreferences)
+
+	it("resolves each backreference within its own pattern", () => {
+		expect(actualConcerns).toEqual<Concerns>([
+			userIdentityConcern(rule, commits[1], { field: "author:name" }),
+		])
 	})
 })
 

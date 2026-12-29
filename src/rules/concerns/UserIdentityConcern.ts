@@ -2,8 +2,7 @@ import type { Commit, Commits } from "#commits/Commit.ts"
 import type { RulesetConfiguration } from "#configurations/RulesetConfiguration.ts"
 import type { Concern } from "#rules/concerns/Concern.ts"
 import type { CommitSha } from "#types/CommitSha.ts"
-import { isNotBlankString } from "#utilities/Arrays.ts"
-import { regexUnion } from "#utilities/Regexes.ts"
+import { fullRegexMatcher } from "#utilities/Regexes.ts"
 
 export type UserIdentityConcern = {
 	location: "user-identity"
@@ -37,19 +36,19 @@ export function* getUserIdentityConcerns(
 		return
 	}
 
-	const patterns = configuration.options.patterns.filter(isNotBlankString)
+	const matcher = fullRegexMatcher(configuration.options.patterns)
 
-	if (patterns.length === 0) {
+	if (matcher === null) {
 		return
 	}
 
 	const selectValue = selectValueOf(field)
 	const concernedField = { field }
 
-	const regex = new RegExp(`^${regexUnion(patterns)}$`, "u")
-
 	for (const commit of commits) {
-		if (!regex.test(selectValue(commit))) {
+		const isAcceptedValue = matcher(selectValue(commit))
+
+		if (!isAcceptedValue) {
 			yield userIdentityConcern(rule, commit, concernedField)
 		}
 	}

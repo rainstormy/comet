@@ -14,6 +14,8 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0), 
 ### Fixed
 - Skip signature verification in the CLI when `log.showSignature` is enabled in the Git configuration.
 - Decode non-ASCII commit messages correctly in the CLI when `i18n.logOutputEncoding` is not UTF-8 in the Git configuration.
+- `useAuthorEmailPatterns`, `useAuthorNamePatterns`, `useCommitterEmailPatterns`, `useCommitterNamePatterns`: Reject values that only partially match a pattern when multiple patterns are configured, e.g. `not-noreply@github.com` when the last pattern is `noreply@github\.com`.
+- `useAuthorEmailPatterns`, `useAuthorNamePatterns`, `useCommitterEmailPatterns`, `useCommitterNamePatterns`: Evaluate each pattern separately to prevent backreferences such as `\1` from referring to groups in other patterns.
 
 ## [2.1.6] - 2026-12-22
 ### Changed

@@ -60,7 +60,7 @@ import { getUserIdentityConcerns } from "#rules/concerns/UserIdentityConcern.ts"
  *
  * ## Options
  *
- * - `patterns` (array of strings): Regular expression patterns to accept. If empty, every name is accepted. Default value: `[]`.
+ * - `patterns` (array of strings): Regular expression patterns to accept. A pattern must match the entire name. If empty, every name is accepted. Default value: `[]`.
  *
  * ```json
  * {

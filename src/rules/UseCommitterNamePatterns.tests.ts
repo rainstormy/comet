@@ -38,6 +38,9 @@ describe.each`
 	${"dependabot"}
 	${"renovate[bot"}
 	${"github"}
+	${"not-dependabot[bot]"}
+	${"renovate[bot]-the-second"}
+	${"NotGitHub"}
 `(
 	"when the committer's name of $committerName does not satisfy any of the accepted patterns",
 	(props: { committerName: string }) => {
