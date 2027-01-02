@@ -58,6 +58,7 @@ Read only the relevant skill guides for the task at hand:
 ## Code style
 
 - Write unit tests whenever feasible.
+- Import from `"vitest"`. Never import from `"vite-plus/test"`.
 - Organise large unit tests in `describe` blocks, set up test fixtures and mocks in `beforeEach` blocks, and try to limit `it` blocks to assertions.
 - Prefer `describe.each` or `it.each` blocks for parameterised tests.
 - Prefer table tests with tagged template literals (`` describe.each`...` `` or `` it.each`...` ``) over arrays.

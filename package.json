@@ -42,7 +42,8 @@
 		"strip-json-comments": "catalog:",
 		"typescript": "catalog:",
 		"valibot": "catalog:",
-		"vite-plus": "catalog:"
+		"vite-plus": "catalog:",
+		"vitest": "link:./node_modules/.pnpm/node_modules/vitest"
 	},
 	"devEngines": {
 		"packageManager": {

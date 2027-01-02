@@ -220,7 +220,7 @@ importers:
     devDependencies:
       '@rainstormy/presets-web':
         specifier: 'catalog:'
-        version: 1.0.0(oxfmt@0.84.0(vite-plus@1.12.0(@types/node@24.19.5)(@vitest/ui@5.1.2)(publint@0.3.25)(typescript@7.1.2)))(oxlint@1.99.0(vite-plus@1.12.0(@types/node@24.19.5)(@vitest/ui@5.1.2)(publint@0.3.25)(typescript@7.1.2)))(typescript@7.1.2)
+        version: 1.0.0(oxfmt@0.84.0(vite-plus@1.12.0(@types/node@24.19.5)(@vitest/ui@5.1.2)(publint@0.3.25)(typescript@7.1.2)(vitest@node_modules+.pnpm+node_modules+vitest)))(oxlint@1.99.0(vite-plus@1.12.0(@types/node@24.19.5)(@vitest/ui@5.1.2)(publint@0.3.25)(typescript@7.1.2)(vitest@node_modules+.pnpm+node_modules+vitest)))(typescript@7.1.2)
       '@types/node':
         specifier: 'catalog:'
         version: 24.19.5
@@ -250,7 +250,10 @@ importers:
         version: 1.6.0(typescript@7.1.2)
       vite-plus:
         specifier: 'catalog:'
-        version: 1.12.0(@types/node@24.19.5)(@vitest/ui@5.1.2)(publint@0.3.25)(typescript@7.1.2)
+        version: 1.12.0(@types/node@24.19.5)(@vitest/ui@5.1.2)(publint@0.3.25)(typescript@7.1.2)(vitest@node_modules+.pnpm+node_modules+vitest)
+      vitest:
+        specifier: link:./node_modules/.pnpm/node_modules/vitest
+        version: link:node_modules/.pnpm/node_modules/vitest
 
 packages:
 
@@ -1669,10 +1672,10 @@ snapshots:
     dependencies:
       tinyexec: 1.6.0
 
-  '@rainstormy/presets-web@1.0.0(oxfmt@0.84.0(vite-plus@1.12.0(@types/node@24.19.5)(@vitest/ui@5.1.2)(publint@0.3.25)(typescript@7.1.2)))(oxlint@1.99.0(vite-plus@1.12.0(@types/node@24.19.5)(@vitest/ui@5.1.2)(publint@0.3.25)(typescript@7.1.2)))(typescript@7.1.2)':
+  '@rainstormy/presets-web@1.0.0(oxfmt@0.84.0(vite-plus@1.12.0(@types/node@24.19.5)(@vitest/ui@5.1.2)(publint@0.3.25)(typescript@7.1.2)(vitest@node_modules+.pnpm+node_modules+vitest)))(oxlint@1.99.0(vite-plus@1.12.0(@types/node@24.19.5)(@vitest/ui@5.1.2)(publint@0.3.25)(typescript@7.1.2)(vitest@node_modules+.pnpm+node_modules+vitest)))(typescript@7.1.2)':
     dependencies:
-      oxfmt: 0.84.0(vite-plus@1.12.0(@types/node@24.19.5)(@vitest/ui@5.1.2)(publint@0.3.25)(typescript@7.1.2))
-      oxlint: 1.99.0(vite-plus@1.12.0(@types/node@24.19.5)(@vitest/ui@5.1.2)(publint@0.3.25)(typescript@7.1.2))
+      oxfmt: 0.84.0(vite-plus@1.12.0(@types/node@24.19.5)(@vitest/ui@5.1.2)(publint@0.3.25)(typescript@7.1.2)(vitest@node_modules+.pnpm+node_modules+vitest))
+      oxlint: 1.99.0(vite-plus@1.12.0(@types/node@24.19.5)(@vitest/ui@5.1.2)(publint@0.3.25)(typescript@7.1.2)(vitest@node_modules+.pnpm+node_modules+vitest))
       typescript: 7.1.2
 
   '@testing-library/dom@10.4.2':
@@ -1801,7 +1804,7 @@ snapshots:
       '@testing-library/dom': 10.4.2
       '@testing-library/user-event': 14.6.15(@testing-library/dom@10.4.2)
       '@vitest/browser': 5.1.2(@voidzero-dev/vite-plus-core@8.4.5000(@types/node@24.19.5)(publint@0.3.25)(typescript@7.1.2))(vitest@5.1.2)
-      vitest: 5.1.2(@types/node@24.19.5)(@vitest/browser-preview@5.1.2)(@vitest/ui@5.1.2)(@voidzero-dev/vite-plus-core@8.4.5000(@types/node@24.19.5)(publint@0.3.25)(typescript@7.1.2))
+      vitest: 5.1.2(@types/node@24.19.5)(@vitest/browser-preview@5.1.2)(@vitest/ui@5.1.2)(@voidzero-dev/vite-plus-core@8.4.5000(@types/node@24.19.5)(publint@0.3.25)(typescript@7.1.2))(vitest@node_modules+.pnpm+node_modules+vitest)
     transitivePeerDependencies:
       - bufferutil
       - msw
@@ -1818,7 +1821,7 @@ snapshots:
       pngjs: 7.0.0
       sirv: 3.0.2
       tinyrainbow: 3.2.1
-      vitest: 5.1.2(@types/node@24.19.5)(@vitest/browser-preview@5.1.2)(@vitest/ui@5.1.2)(@voidzero-dev/vite-plus-core@8.4.5000(@types/node@24.19.5)(publint@0.3.25)(typescript@7.1.2))
+      vitest: 5.1.2(@types/node@24.19.5)(@vitest/browser-preview@5.1.2)(@vitest/ui@5.1.2)(@voidzero-dev/vite-plus-core@8.4.5000(@types/node@24.19.5)(publint@0.3.25)(typescript@7.1.2))(vitest@node_modules+.pnpm+node_modules+vitest)
       ws: 8.23.4
     transitivePeerDependencies:
       - bufferutil
@@ -1856,7 +1859,18 @@ snapshots:
       pathe: 2.0.3
       sirv: 3.0.2
       tinyrainbow: 3.2.1
-      vitest: 5.1.2(@types/node@24.19.5)(@vitest/browser-preview@5.1.2)(@vitest/ui@5.1.2)(@voidzero-dev/vite-plus-core@8.4.5000(@types/node@24.19.5)(publint@0.3.25)(typescript@7.1.2))
+      vitest: 5.1.2(@types/node@24.19.5)(@vitest/browser-preview@5.1.2)(@vitest/ui@5.1.2)(@voidzero-dev/vite-plus-core@8.4.5000(@types/node@24.19.5)(publint@0.3.25)(typescript@7.1.2))(vitest@node_modules+.pnpm+node_modules+vitest)
+
+  '@vitest/ui@5.1.2(vitest@node_modules+.pnpm+node_modules+vitest)':
+    dependencies:
+      '@vitest/utils': 5.1.2
+      fflate: 0.8.4
+      flatted: 3.6.1
+      pathe: 2.0.3
+      sirv: 3.0.2
+      tinyrainbow: 3.2.1
+      vitest: link:node_modules/.pnpm/node_modules/vitest
+    optional: true
 
   '@vitest/utils@5.1.2':
     dependencies:
@@ -2088,7 +2102,7 @@ snapshots:
 
   obug@3.0.0: {}
 
-  oxfmt@0.84.0(vite-plus@1.12.0(@types/node@24.19.5)(@vitest/ui@5.1.2)(publint@0.3.25)(typescript@7.1.2)):
+  oxfmt@0.84.0(vite-plus@1.12.0(@types/node@24.19.5)(@vitest/ui@5.1.2)(publint@0.3.25)(typescript@7.1.2)(vitest@node_modules+.pnpm+node_modules+vitest)):
     dependencies:
       tinypool: 2.2.0
     optionalDependencies:
@@ -2111,9 +2125,9 @@ snapshots:
       '@oxfmt/binding-win32-arm64-msvc': 0.84.0
       '@oxfmt/binding-win32-ia32-msvc': 0.84.0
       '@oxfmt/binding-win32-x64-msvc': 0.84.0
-      vite-plus: 1.12.0(@types/node@24.19.5)(@vitest/ui@5.1.2)(publint@0.3.25)(typescript@7.1.2)
+      vite-plus: 1.12.0(@types/node@24.19.5)(@vitest/ui@5.1.2)(publint@0.3.25)(typescript@7.1.2)(vitest@node_modules+.pnpm+node_modules+vitest)
 
-  oxlint@1.99.0(vite-plus@1.12.0(@types/node@24.19.5)(@vitest/ui@5.1.2)(publint@0.3.25)(typescript@7.1.2)):
+  oxlint@1.99.0(vite-plus@1.12.0(@types/node@24.19.5)(@vitest/ui@5.1.2)(publint@0.3.25)(typescript@7.1.2)(vitest@node_modules+.pnpm+node_modules+vitest)):
     optionalDependencies:
       '@oxlint/binding-android-arm-eabi': 1.99.0
       '@oxlint/binding-android-arm64': 1.99.0
@@ -2134,7 +2148,7 @@ snapshots:
       '@oxlint/binding-win32-arm64-msvc': 1.99.0
       '@oxlint/binding-win32-ia32-msvc': 1.99.0
       '@oxlint/binding-win32-x64-msvc': 1.99.0
-      vite-plus: 1.12.0(@types/node@24.19.5)(@vitest/ui@5.1.2)(publint@0.3.25)(typescript@7.1.2)
+      vite-plus: 1.12.0(@types/node@24.19.5)(@vitest/ui@5.1.2)(publint@0.3.25)(typescript@7.1.2)(vitest@node_modules+.pnpm+node_modules+vitest)
 
   package-manager-detector@1.9.0: {}
 
@@ -2239,7 +2253,7 @@ snapshots:
     optionalDependencies:
       typescript: 7.1.2
 
-  vite-plus@1.12.0(@types/node@24.19.5)(@vitest/ui@5.1.2)(publint@0.3.25)(typescript@7.1.2):
+  vite-plus@1.12.0(@types/node@24.19.5)(@vitest/ui@5.1.2)(publint@0.3.25)(typescript@7.1.2)(vitest@node_modules+.pnpm+node_modules+vitest):
     dependencies:
       '@oxc-project/runtime': 0.163.0
       '@oxc-project/types': 0.163.0
@@ -2251,11 +2265,11 @@ snapshots:
       '@vitest/snapshot': 5.1.2
       '@vitest/spy': 5.1.2
       '@vitest/utils': 5.1.2
-      oxfmt: 0.84.0(vite-plus@1.12.0(@types/node@24.19.5)(@vitest/ui@5.1.2)(publint@0.3.25)(typescript@7.1.2))
-      oxlint: 1.99.0(vite-plus@1.12.0(@types/node@24.19.5)(@vitest/ui@5.1.2)(publint@0.3.25)(typescript@7.1.2))
+      oxfmt: 0.84.0(vite-plus@1.12.0(@types/node@24.19.5)(@vitest/ui@5.1.2)(publint@0.3.25)(typescript@7.1.2)(vitest@node_modules+.pnpm+node_modules+vitest))
+      oxlint: 1.99.0(vite-plus@1.12.0(@types/node@24.19.5)(@vitest/ui@5.1.2)(publint@0.3.25)(typescript@7.1.2)(vitest@node_modules+.pnpm+node_modules+vitest))
       tsrs: 7.1.0
       vite: '@voidzero-dev/vite-plus-core@8.4.5000(@types/node@24.19.5)(publint@0.3.25)(typescript@7.1.2)'
-      vitest: 5.1.2(@types/node@24.19.5)(@vitest/browser-preview@5.1.2)(@vitest/ui@5.1.2)(@voidzero-dev/vite-plus-core@8.4.5000(@types/node@24.19.5)(publint@0.3.25)(typescript@7.1.2))
+      vitest: 5.1.2(@types/node@24.19.5)(@vitest/browser-preview@5.1.2)(@vitest/ui@5.1.2)(@voidzero-dev/vite-plus-core@8.4.5000(@types/node@24.19.5)(publint@0.3.25)(typescript@7.1.2))(vitest@node_modules+.pnpm+node_modules+vitest)
     optionalDependencies:
       '@voidzero-dev/vite-plus-darwin-arm64': 1.12.0
       '@voidzero-dev/vite-plus-darwin-x64': 1.12.0
@@ -2298,10 +2312,11 @@ snapshots:
       - unplugin-unused
       - unrun
       - utf-8-validate
+      - vitest
       - vue-tsc
       - yaml
 
-  vitest@5.1.2(@types/node@24.19.5)(@vitest/browser-preview@5.1.2)(@vitest/ui@5.1.2)(@voidzero-dev/vite-plus-core@8.4.5000(@types/node@24.19.5)(publint@0.3.25)(typescript@7.1.2)):
+  vitest@5.1.2(@types/node@24.19.5)(@vitest/browser-preview@5.1.2)(@vitest/ui@5.1.2)(@voidzero-dev/vite-plus-core@8.4.5000(@types/node@24.19.5)(publint@0.3.25)(typescript@7.1.2))(vitest@node_modules+.pnpm+node_modules+vitest):
     dependencies:
       '@types/chai': 5.2.3
       '@vitest/mocker': 5.1.2(@voidzero-dev/vite-plus-core@8.4.5000(@types/node@24.19.5)(publint@0.3.25)(typescript@7.1.2))
@@ -2320,9 +2335,10 @@ snapshots:
     optionalDependencies:
       '@types/node': 24.19.5
       '@vitest/browser-preview': 5.1.2(@voidzero-dev/vite-plus-core@8.4.5000(@types/node@24.19.5)(publint@0.3.25)(typescript@7.1.2))(vitest@5.1.2)
-      '@vitest/ui': 5.1.2(vitest@5.1.2)
+      '@vitest/ui': 5.1.2(vitest@node_modules+.pnpm+node_modules+vitest)
     transitivePeerDependencies:
       - msw
+      - vitest
 
   why-is-node-running@3.2.1: {}
 
